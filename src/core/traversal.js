@@ -19,3 +19,21 @@ export function findLedge(world,R,body,position,direction){
 export function traversalPose(start,end,progress){const t=Math.max(0,Math.min(1,progress));const smooth=x=>x*x*(3-2*x);const lift=smooth(Math.min(1,t*2));const across=smooth(Math.max(0,t*2-1));return {x:start.x+(end.x-start.x)*across,y:start.y+(end.y-start.y)*lift,z:start.z+(end.z-start.z)*across};}
 
 export function ladderNearby(p,l){return Math.abs(p.x-l.x)<.65&&Math.abs(p.z-l.z)<.85&&p.y>=l.bottom-.2&&p.y<=l.top+.2;}
+
+export function findStep(world,R,body,p,direction){
+ const len=Math.hypot(direction.x,direction.z);if(len<.15)return null;
+ const d={x:direction.x/len,y:0,z:direction.z/len};
+ const ray=(o,v,max)=>world.castRay(new R.Ray(o,v),max,true,undefined,undefined,undefined,body);
+ const foot=p.y-.9;
+ const obstacle=ray({x:p.x,y:foot+.08,z:p.z},d,.55);
+ if(!obstacle)return null;
+ if(ray({x:p.x,y:foot+.36,z:p.z},d,.55))return null;
+ const reach=obstacle.timeOfImpact+.38,x=p.x+d.x*reach,z=p.z+d.z*reach;
+ const top=ray({x,y:foot+.4,z},{x:0,y:-1,z:0},.4);
+ if(!top)return null;
+ const rise=.4-top.timeOfImpact;
+ if(rise<.06||rise>.34)return null;
+ const target={x:p.x,y:p.y+rise+.025,z:p.z};
+ if(world.intersectionWithShape(target,{x:0,y:0,z:0,w:1},new R.Capsule(.55,.35),undefined,undefined,undefined,body))return null;
+ return target;
+}
