@@ -1,5 +1,6 @@
-import {createCharacterRig} from './character-rig.js?v=117';
-import {CharacterContacts} from './character-contact.js?v=117';
+import {createCharacterRig} from './character-rig.js?v=118';
+import {CharacterContacts,stabilizeGroundPose} from './character-contact.js?v=118';
+import {gaitProfile,gaitFoot,GROUND_GAITS} from './character-gait.js?v=118';
 // Render-only articulated greybox. Jolt owns position, stance and all movement.
 // Local forward = -Z. Distances are in metres, no root motion.
 const TAU=2*Math.PI;
@@ -15,13 +16,14 @@ export function animationState(s,speed){
 }
 export class CharacterMotion {
  constructor(s){this.reset(s);}
- reset(s){this.previous={...s};this.yaw=0;this.speed=0;this.phase=0;this.state=animationState(s,0);}
+ reset(s){this.previous={...s};this.yaw=0;this.speed=0;this.gaitSpeed=0;this.phase=0;this.state=animationState(s,0);this.lastFrame=this.snapshot();}
  step(s,dt){
-  const p=this.previous,dx=s.x-p.x,dz=s.z-p.z,dy=s.y-p.y;
+  this.lastFrame=this.snapshot();const p=this.previous,dx=s.x-p.x,dz=s.z-p.z,dy=s.y-p.y;
   // Stance change shifts the capsule centre but does not count as travel.
   const distance=Math.hypot(dx,dz),speed=dt>0?distance/dt:0;
   this.speed=speed<.025?0:speed;
   const state=animationState(s,this.speed);
+  this.gaitSpeed+=(this.speed-this.gaitSpeed)*(1-Math.exp(-14*dt));
   if(s.mode===2){
    const axis=-s.crawlAxis-Math.PI/2;
    const opposite=axis+Math.PI;
@@ -29,23 +31,25 @@ export class CharacterMotion {
    this.yaw=Math.abs(angleDelta(desired,axis))<=Math.abs(angleDelta(desired,opposite))?axis:opposite;
   }else{
    const target=s.traversal==='ladder'||s.traversal==='hang'?0:this.speed>.06?Math.atan2(-dx,-dz):this.yaw;
-   this.yaw+=clamp(angleDelta(this.yaw,target),-12*dt,12*dt);
+   this.yaw+=clamp(angleDelta(this.yaw,target)*(1-Math.exp(-14*dt)),-10*dt,10*dt);
   }
-  const stride=state==='run'?1.65:state==='jog'?1.3:state==='walk'?.85:state==='crawl'?.68:state==='crouchWalk'?.65:1;
+  const stride=GROUND_GAITS.has(state)?gaitProfile(this.gaitSpeed,s.mode===1).stride:state==='crawl'?.68:1;
   const travelled=state==='ladder'?Math.abs(dy):distance;
   if(state==='swim'||state==='dive')this.phase=(this.phase+dt*TAU*(.7+Math.min(this.speed,3)*.25))%TAU;
   else if(state==='ladder'||state==='crawl'||state==='crouchWalk'||state==='walk'||state==='jog'||state==='run')this.phase=(this.phase+travelled/stride*TAU)%TAU;
   else if(state==='idle'||state==='crouchIdle'||state==='prone')this.phase=0;
   this.state=state;this.previous={...s};
  }
- snapshot(){return {state:this.state,speed:this.speed,yaw:this.yaw,phase:this.phase,grounded:this.previous.grounded};}
+ render(alpha){const curr=this.snapshot(),prev=this.lastFrame??curr,t=clamp(alpha,0,1);if(curr.state!==prev.state||this.previous.mode===2)return curr;return {...curr,yaw:prev.yaw+angleDelta(prev.yaw,curr.yaw)*t,phase:prev.phase+angleDelta(prev.phase,curr.phase)*t,gaitSpeed:prev.gaitSpeed+(curr.gaitSpeed-prev.gaitSpeed)*t};}
+ snapshot(){return {state:this.state,speed:this.speed,gaitSpeed:this.gaitSpeed,yaw:this.yaw,phase:this.phase,grounded:this.previous.grounded};}
 }
 // Joint coordinates: pelvis, chest, head, shoulders/elbows/hands, hips/knees/feet.
 // Original procedural poses, not production mocap. Feet remain within the
 // accepted stance's height envelope; crawl stays aligned to the native axis.
-export function characterJoints(state,phase,speed=0){
+export function characterJoints(state,phase,speed=undefined){
  const a=Math.sin(phase),b=Math.cos(phase),moving=['walk','jog','run','crouchWalk'].includes(state),crouch=state.startsWith('crouch'),prone=state==='crawl'||state==='prone',swim=state==='swim'||state==='dive',climb=['ladder','hang','path'].includes(state),air=state==='jump'||state==='fall';
  const q={};
+ const v=speed??({walk:1.2,jog:2.6,run:4.5,crouchWalk:.8}[state]??0),profile=gaitProfile(v,crouch);
  if(prone){
   q.pelvis=[0,-.04,.24];q.chest=[0,.035,-.26];q.head=[0,.075,-.59];
   for(const [side,k] of [['L',-1],['R',1]]){
@@ -54,36 +58,47 @@ export function characterJoints(state,phase,speed=0){
    q['hip'+side]=[k*.105,-.05,.25];q['knee'+side]=[k*.15,-.15,.42-w*.13];q['foot'+side]=[k*.11,-.15,.69-w*.045];
   }
  }else{
-  const h=crouch?.60:.90,py=crouch?-.12:.02,bob=moving?Math.abs(b)*.035:0,lean=crouch?-.20:state==='run'?-.12:0;
-  q.pelvis=[0,py+bob,.04];q.chest=[0,crouch?.23:.39+bob,lean];q.head=[0,crouch?.39:.70,lean-.035];
+  const h=crouch?.60:.90,py=crouch?-.12:moving?-.015-.055*profile.run:.02,bob=moving?Math.abs(b)*.015*profile.weight:0,lean=crouch?-.20:moving?-.12*profile.run:0;
+  q.pelvis=[0,py+bob,.04];q.chest=[0,crouch?.23:py+.37+bob,lean];q.head=[0,crouch?.39:py+.68+bob,lean-.035];
   if(swim){q.pelvis=[0,-.20,.12];q.chest=[0,.15,-.08];q.head=[0,.42,-.19];if(state==='dive'){q.pelvis=[0,-.1,.24];q.chest=[0,.04,-.20];q.head=[0,-.02,-.48];}}
   if(climb){q.chest=[0,.40,-.12];q.head=[0,.69,-.12];}
   for(const [side,k] of [['L',-1],['R',1]]){
-   const w=a*k,amp=moving?state==='run'?.38:state==='jog'?.27:crouch?.19:.22:0,lift=moving?Math.max(0,w)*.13:0;
+   const w=a*k,step=gaitFoot(phase,side,profile),amp=moving?(.09+.22*profile.run)*profile.weight:0,lift=moving?step.lift:0;
    q['shoulder'+side]=[k*.205,q.chest[1],q.chest[2]];
-   q['elbow'+side]=[k*.24,q.chest[1]-.25, q.chest[2]-w*amp*.74];
-   q['hand'+side]=[k*.22,q.chest[1]-.47+(moving?Math.abs(w)*.08:0),q.chest[2]-w*amp];
+   q['elbow'+side]=[k*.24,q.chest[1]-.25, q.chest[2]-(moving?step.z*.55:0)];
+   q['hand'+side]=[k*.22,q.chest[1]-.47+(moving?Math.abs(w)*.08:0),q.chest[2]-(moving?step.z*.8:0)];
    q['hip'+side]=[k*.105,q.pelvis[1],q.pelvis[2]];
-   q['knee'+side]=[k*.11,crouch?-.32:-.38+lift,crouch?-.24:-.04+w*amp*.55];
-   q['foot'+side]=[k*.12,-h+.09+lift,w*amp+.015];
+   q['knee'+side]=[k*.11,crouch?-.32:-.38+lift,crouch?-.24:-.16+(moving?step.z*.4:0)];
+   q['foot'+side]=[k*.12,-h+.065+lift,moving?step.z:.015];
    if(air){q['elbow'+side]=[k*.25,.23,-.16];q['hand'+side]=[k*.22,.28,-.35];q['knee'+side]=[k*.12,-.28,-.25];q['foot'+side]=[k*.12,-.64,.08];}
    if(climb){const reach=state==='ladder'?w*.14:0;q['elbow'+side]=[k*.27,.49+reach,-.24];q['hand'+side]=[k*.19,.73+reach,-.38];q['knee'+side]=[k*.13,-.29-reach,-.25];q['foot'+side]=[k*.12,-.64-reach,-.23];}
    if(swim){const reach=w*.24;q['elbow'+side]=[k*.30,.15+reach,-.23];q['hand'+side]=[k*.24,.12+reach,-.46];q['knee'+side]=[k*.13,-.49,.18-w*.12];q['foot'+side]=[k*.12,-.76,.29+w*.12];if(state==='dive'){q['elbow'+side]=[k*.26,.03+reach*.4,-.33];q['hand'+side]=[k*.18,-.07+reach*.4,-.55];q['knee'+side]=[k*.13,-.25,.42-w*.08];q['foot'+side]=[k*.12,-.20,.68+w*.09];}}
   }
  }
+ if(GROUND_GAITS.has(state))stabilizeGroundPose(q);
  return q;
 }
 // One skinned mesh and hierarchical bones; current poses are still procedural.
 export function createCharacterVisual(T,probe=()=>null){
  const rig=createCharacterRig(T,characterJoints('idle',0)),root=rig.root,contacts=new CharacterContacts(probe);
- let blended=null,lastState=null;
+ let blended=null,lastState=null,blendFrom=null,blendTime=0;
+ const family=state=>['walk','jog','run'].includes(state)?'locomotion':state==='jump'||state==='fall'?'air':state;
  function update(p,m,dt,site=null){
   root.position.set(p.x,p.y,p.z);root.rotation.y=m.yaw;
-  const q=contacts.apply(characterJoints(m.state,m.phase,m.speed),p,m,dt,site);
+  const q=characterJoints(m.state,m.phase,m.gaitSpeed??m.speed);
   const prone=m.state==='crawl'||m.state==='prone',wasProne=lastState==='crawl'||lastState==='prone',crouch=m.state.startsWith('crouch'),wasCrouch=lastState?.startsWith('crouch')??false;
-  if(!blended||prone!==wasProne||crouch!==wasCrouch)blended=q;
-  else {const t=1-Math.exp(-22*clamp(dt,0,.1));for(const key in q)for(let i=0;i<3;i++)blended[key][i]+=(q[key][i]-blended[key][i])*t;}
-  lastState=m.state;rig.apply(blended);
+  if(!blended||prone!==wasProne||crouch!==wasCrouch){blended=q;blendFrom=null;}
+  else {
+   if(family(lastState)!==family(m.state)){blendFrom=blended;blendTime=0;}
+   if(blendFrom){blendTime+=clamp(dt,0,.1);const t=clamp(blendTime/.14,0,1),w=t*t*(3-2*t);
+    blended=Object.fromEntries(Object.entries(q).map(([k,v])=>[k,v.map((x,i)=>blendFrom[k][i]+(x-blendFrom[k][i])*w)]));
+    if(t===1)blendFrom=null;
+   }else blended=q;
+  }
+  lastState=m.state;
+  const rendered=Object.fromEntries(Object.entries(blended).map(([k,v])=>[k,v.slice()]));
+  if(GROUND_GAITS.has(m.state))stabilizeGroundPose(rendered);
+  contacts.apply(rendered,p,m,dt,site);rig.apply(rendered);
  }
- return {root,mesh:rig.mesh,update,contactCount:()=>contacts.count,reset(){blended=null;lastState=null;contacts.reset();},dispose:rig.dispose};
+ return {root,mesh:rig.mesh,update,contactCount:()=>contacts.count,lockedFeet:()=>contacts.locked,reset(){blended=null;lastState=null;blendFrom=null;blendTime=0;contacts.reset();},dispose:rig.dispose};
 }

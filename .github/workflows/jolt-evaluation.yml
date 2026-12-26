@@ -16,6 +16,7 @@ on:
       - 'src/core/character-visual.js'
       - 'src/core/character-rig.js'
       - 'src/core/character-contact.js'
+      - 'src/core/character-gait.js'
       - 'src/jolt-lab-runtime.js'
       - 'src/jolt-lab.js'
       - 'src/jolt-lab.html'

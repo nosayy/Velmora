@@ -1,14 +1,14 @@
-import {changeStance,createCrawlPoses,crawlHeading} from './core/jolt-stance.js?v=117';
-import {blocksAutoStep} from './core/jolt-step-gate.js?v=117';
-import {movementActions,actionRequest,bindActionPointer} from './core/smart-controls.js?v=117';
-import {AutoStance} from './core/auto-stance.js?v=117';
-import {Traversal,moveTraversal} from './core/traversal.js?v=117';
-import {LAB_POOL,poolGeometry,SwimController} from './core/swimming.js?v=117';
-import {OrbitCamera,JoltCameraProbe,RenderTrack,PointerOwner} from './core/camera.js?v=117';
+import {changeStance,createCrawlPoses,crawlHeading} from './core/jolt-stance.js?v=118';
+import {blocksAutoStep} from './core/jolt-step-gate.js?v=118';
+import {movementActions,actionRequest,bindActionPointer} from './core/smart-controls.js?v=118';
+import {AutoStance} from './core/auto-stance.js?v=118';
+import {Traversal,moveTraversal} from './core/traversal.js?v=118';
+import {LAB_POOL,poolGeometry,SwimController} from './core/swimming.js?v=118';
+import {OrbitCamera,JoltCameraProbe,RenderTrack,PointerOwner} from './core/camera.js?v=118';
 import {FixedClock} from './core/clock.js';
-import {FrameMetrics,formatMetrics} from './core/performance.js?v=117';
-import {CharacterMotion,createCharacterVisual} from './core/character-visual.js?v=117';
-import {JoltFootProbe} from './core/character-contact.js?v=117';
+import {FrameMetrics,formatMetrics} from './core/performance.js?v=118';
+import {CharacterMotion,createCharacterVisual} from './core/character-visual.js?v=118';
+import {JoltFootProbe} from './core/character-contact.js?v=118';
 export function startLab({T,J,document=globalThis.document,window=globalThis.window,createRenderer=T=>new T.WebGLRenderer({antialias:true})}){
 const hud=document.querySelector('#hud');
 const settings=new J.JoltSettings(),pair=new J.ObjectLayerPairFilterTable(2),broad=new J.BroadPhaseLayerInterfaceTable(2,2);
@@ -69,11 +69,11 @@ const telemetry=new FrameMetrics(),diagnostics=document.querySelector('#diagnost
 function paused(){return document.hidden||glLost;}
 function resetTiming(){clearInput();clock.reset();track.reset(capturePose());motion.reset(animationSample());visual.reset();telemetry.reset();lastFrame=null;lastHud=-Infinity;}
 function updatePause(){resetTiming();pausedReason=glLost?'WebGL kontext pozastavený – čakám na obnovu':document.hidden?'Pozastavené':'';
- if(pausedReason){hud.textContent='VELMORA | 117 | '+pausedReason;if(diagnostics)diagnostics.textContent=pausedReason;}}
+ if(pausedReason){hud.textContent='VELMORA | 118 | '+pausedReason;if(diagnostics)diagnostics.textContent=pausedReason;}}
 document.addEventListener('visibilitychange',updatePause);
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();glLost=true;updatePause();});
 canvas.addEventListener('webglcontextrestored',()=>{glLost=false;updatePause();});
-function frame(now){if(paused()){window.requestAnimationFrame(frame);return;}const dt=lastFrame===null?0:Math.min((now-lastFrame)/1000,.1);lastFrame=now;let steps=0;const alpha=clock.tick(now,step=>{steps++;tick(step);const sample=capturePose();if(sample.y< -8)resetLab();else {track.record(sample);motion.step(animationSample(),step);}});const p=track.sample(alpha);visual.update(p,motion.snapshot(),dt,traversal.active?.site);renderActions();for(const {id,m} of dynamic){const p=bi.GetPosition(id),r=bi.GetRotation(id);m.position.set(p.GetX(),p.GetY(),p.GetZ());m.quaternion.set(r.GetX(),r.GetY(),r.GetZ(),r.GetW());}const focus={x:p.x,y:p.y+(mode()===2?0:mode()===1?.06:.12),z:p.z};const view=orbit.solve(focus,dt,probe);camera.position.set(view.x,view.y,view.z);camera.lookAt(view.aim.x,view.aim.y,view.aim.z);player.visible=!view.hidePlayer;viewDistance=view.distance;renderer.render(scene,camera);telemetry.record(now,steps,renderer.info?.render);if(now-lastHud>=500){lastHud=now;const m=telemetry.summary();hud.textContent='VELMORA | Greybox 1 / 117 | Jolt EXP | '+(m.fps??'–')+' FPS | '+Math.hypot(vx,vz).toFixed(1)+' m/s | '+(['STAND','CROUCH','CRAWL'][mode()])+(swim.active?' | '+(swim.diving?'DIVE':'SWIM')+' | O₂ '+Math.ceil(swim.oxygen)+' s':'')+(autoLocked?' | AUTO':'')+(traversal.active?' | '+traversal.active.kind.toUpperCase():'');if(diagnostics)diagnostics.textContent=formatMetrics(m,renderer.getPixelRatio(),viewDistance);}window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)});
-return Object.freeze({snapshot:()=>({...capturePose(),mode:mode(),autoLocked,swimming:swim.context,traversal:traversal.context,oxygen:swim.oxygen,yaw:orbit.yaw,pitch:orbit.pitch,viewDistance,paused:paused(),animation:{...motion.snapshot(),contacts:visual.contactCount()},metrics:telemetry.summary()}),reset:resetLab});
+function frame(now){if(paused()){window.requestAnimationFrame(frame);return;}const dt=lastFrame===null?0:Math.min((now-lastFrame)/1000,.1);lastFrame=now;let steps=0;const alpha=clock.tick(now,step=>{steps++;tick(step);const sample=capturePose();if(sample.y< -8)resetLab();else {track.record(sample);motion.step(animationSample(),step);}});const p=track.sample(alpha);visual.update(p,motion.render(alpha),dt,traversal.active?.site);renderActions();for(const {id,m} of dynamic){const p=bi.GetPosition(id),r=bi.GetRotation(id);m.position.set(p.GetX(),p.GetY(),p.GetZ());m.quaternion.set(r.GetX(),r.GetY(),r.GetZ(),r.GetW());}const focus={x:p.x,y:p.y+(mode()===2?0:mode()===1?.06:.12),z:p.z};const view=orbit.solve(focus,dt,probe);camera.position.set(view.x,view.y,view.z);camera.lookAt(view.aim.x,view.aim.y,view.aim.z);player.visible=!view.hidePlayer;viewDistance=view.distance;renderer.render(scene,camera);telemetry.record(now,steps,renderer.info?.render);if(now-lastHud>=500){lastHud=now;const m=telemetry.summary();hud.textContent='VELMORA | Greybox 1 / 118 | Jolt EXP | '+(m.fps??'–')+' FPS | '+Math.hypot(vx,vz).toFixed(1)+' m/s | '+(['STAND','CROUCH','CRAWL'][mode()])+(swim.active?' | '+(swim.diving?'DIVE':'SWIM')+' | O₂ '+Math.ceil(swim.oxygen)+' s':'')+(autoLocked?' | AUTO':'')+(traversal.active?' | '+traversal.active.kind.toUpperCase():'');if(diagnostics)diagnostics.textContent=formatMetrics(m,renderer.getPixelRatio(),viewDistance);}window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)});
+return Object.freeze({snapshot:()=>({...capturePose(),mode:mode(),autoLocked,swimming:swim.context,traversal:traversal.context,oxygen:swim.oxygen,yaw:orbit.yaw,pitch:orbit.pitch,viewDistance,paused:paused(),animation:{...motion.snapshot(),contacts:visual.contactCount(),lockedFeet:visual.lockedFeet()},metrics:telemetry.summary()}),reset:resetLab});
 }
 

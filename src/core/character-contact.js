@@ -1,3 +1,4 @@
+import {isPlantPhase} from './character-gait.js?v=118';
 // Presentation-only contact queries. No change to CharacterVirtual, velocity or collision.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export class JoltFootProbe {
@@ -21,9 +22,9 @@ const worldPoint=(p,yaw,v)=>[p.x+v[0]*Math.cos(yaw)+v[2]*Math.sin(yaw),p.y+v[1],
 const localPoint=(p,yaw,v)=>{const x=v[0]-p.x,z=v[2]-p.z;return [x*Math.cos(yaw)-z*Math.sin(yaw),v[1]-p.y,x*Math.sin(yaw)+z*Math.cos(yaw)];};
 // Two-link analytical bend: clamp unreachable targets to existing lengths;
 // bend toward the authored knee/elbow pole rather than flipping arbitrarily.
-export function solveLimb(start,mid,end,target){
+export function solveLimb(start,mid,end,target,lengths){
  const sub=(a,b)=>a.map((v,i)=>v-b[i]),len=a=>Math.hypot(...a),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
- const upper=len(sub(mid,start)),lower=len(sub(end,mid));if(upper<1e-5||lower<1e-5)return null;
+ const upper=lengths?.[0]??len(sub(mid,start)),lower=lengths?.[1]??len(sub(end,mid));if(upper<1e-5||lower<1e-5)return null;
  const direction=sub(target,start),distance=len(direction);if(distance<1e-5)return null;
  const axis=direction.map(v=>v/distance),reach=clamp(distance,Math.abs(upper-lower)+.0001,upper+lower-.0001);
  let pole=sub(mid,start);const along=dot(pole,axis);pole=pole.map((v,i)=>v-along*axis[i]);
@@ -32,27 +33,55 @@ export function solveLimb(start,mid,end,target){
  const x=(upper*upper-lower*lower+reach*reach)/(2*reach),h=Math.sqrt(Math.max(0,upper*upper-x*x));
  return {mid:start.map((v,i)=>v+axis[i]*x+pole[i]*h),end:start.map((v,i)=>v+axis[i]*reach)};
 }
+// Consistent prototype proportions for grounded poses (including crouch).
+export const LEG_LENGTHS=Object.freeze([.435,.435]);
+export const ARM_LENGTHS=Object.freeze([.28,.26]);
+export function stabilizeGroundPose(q){
+ for(const s of ['L','R']){
+  for(const [a,b,c,lengths] of [['hip','knee','foot',LEG_LENGTHS],['shoulder','elbow','hand',ARM_LENGTHS]]){
+   const solved=solveLimb(q[a+s],q[b+s],q[c+s],q[c+s],lengths);
+   if(solved){q[b+s]=solved.mid;q[c+s]=solved.end;}
+  }
+ }
+ return q;
+}
 export class CharacterContacts {
  constructor(probe){this.probe=probe;this.reset();}
- reset(){this.offsets={L:0,R:0};this.count=0;}
+ reset(){this.offsets={L:0,R:0};this.anchors={L:null,R:null};this.count=0;this.locked=0;this.stance=null;}
  apply(q,p,m,dt,site){
-  this.count=0;
+  this.count=0;this.locked=0;
   if(groundStates.has(m.state)&&m.grounded!==false){
    const h=m.state.startsWith('crouch')?.6:.9;
+   const crouch=m.state.startsWith('crouch');
+   if(this.stance!==crouch){this.anchors.L=this.anchors.R=null;this.offsets.L=this.offsets.R=0;}
+   this.stance=crouch;
    for(const s of ['L','R']){
-    const foot=q['foot'+s],w=worldPoint(p,m.yaw,foot),surface=this.probe(w[0],p.y-h+.26,w[2]);
-    // Do not pull a swinging foot down. Correct its floor only when planted,
-    // or when it would visibly penetrate it.
-    const delta=surface===null?0:surface+.065-w[1],planted=foot[1]<-h+.12;
-    const target=surface===null||!Number.isFinite(delta)?0:clamp(planted?delta:Math.max(0,delta),-.12,.16);
+    const foot=q['foot'+s],w=worldPoint(p,m.yaw,foot),speed=m.gaitSpeed??m.speed??0;
+    const moving=(m.speed??speed)>=.18;
+    const planted=m.phase===undefined?foot[1]<-h+.12:isPlantPhase(m.state,m.phase,speed,s);
+    const floor=this.probe(w[0],p.y-h+.26,w[2]),valid=Number.isFinite(floor);
+    let anchor=this.anchors[s],targetX=w[0],targetZ=w[2],surface=floor;
+    // Lock only within a small reachable neighbourhood; release on swing,
+    // support loss, sharp turn, speed stop, teleport or stance change.
+    if(!planted||!moving||!valid||anchor&&(Math.hypot(w[0]-anchor.x,w[2]-anchor.z)>.16||Math.abs(Math.atan2(Math.sin(m.yaw-anchor.yaw),Math.cos(m.yaw-anchor.yaw)))>.28||Math.abs(floor-anchor.y)>.12))anchor=null;
+    if(planted&&moving&&valid){
+     if(!anchor)anchor={x:w[0],y:floor,z:w[2],yaw:m.yaw};
+     const support=this.probe(anchor.x,p.y-h+.26,anchor.z);
+     if(Number.isFinite(support)&&Math.abs(support-anchor.y)<.12){targetX=anchor.x;targetZ=anchor.z;surface=support;this.locked++;}
+     else anchor=null;
+    }
+    this.anchors[s]=anchor;
+    const delta=Number.isFinite(surface)?surface+.065-w[1]:0;
+    const correction=clamp(planted?delta:Math.max(0,delta),-.12,.16);
     const alpha=1-Math.exp(-24*clamp(dt,0,.1));
-    this.offsets[s]+=(target-this.offsets[s])*alpha;
-    if(surface!==null&&Number.isFinite(delta)&&Math.abs(delta)<.2)this.count++;
-    const solved=solveLimb(q['hip'+s],q['knee'+s],foot,[foot[0],foot[1]+this.offsets[s],foot[2]]);
+    this.offsets[s]+=(correction-this.offsets[s])*alpha;
+    if(valid&&Math.abs(delta)<.2)this.count++;
+    const target=localPoint(p,m.yaw,[targetX,w[1]+this.offsets[s],targetZ]);
+    const solved=solveLimb(q['hip'+s],q['knee'+s],foot,target);
     if(solved){q['knee'+s]=solved.mid;q['foot'+s]=solved.end;}
    }
   }else{
-   this.offsets.L=this.offsets.R=0;
+   this.offsets.L=this.offsets.R=0;this.anchors.L=this.anchors.R=null;this.stance=null;
    if(site&&(m.state==='ladder'||m.state==='hang')){
     for(const [s,k] of [['L',-1],['R',1]]){
      const hand=q['hand'+s],w=worldPoint(p,m.yaw,hand);
