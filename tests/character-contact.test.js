@@ -26,6 +26,8 @@ test('authored ladder and ledge hand targets are reachable or bounded; no contac
   const q=characterJoints(state,0);contacts.apply(q,{x:10,y:state==='hang'?2.35:1.1,z:4.83},{state,yaw:0},.016,site);
   assert.ok(contacts.count>0);
   assert.ok(q.handL.every(Number.isFinite));
+  const corrected=['L','R'].filter(s=>Math.abs(dist(q['shoulder'+s],q['elbow'+s])-.28)<1e-6&&Math.abs(dist(q['elbow'+s],q['hand'+s])-.26)<1e-6);
+  assert.ok(corrected.length>=contacts.count,`${state}: corrected arms must preserve segment lengths`);
  }
  contacts.apply(characterJoints('swim',0),{x:0,y:0,z:0},{state:'swim',yaw:0},.016);assert.equal(contacts.count,0);
 });
