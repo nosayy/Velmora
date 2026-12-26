@@ -76,3 +76,6 @@ jobs:
       - name: Run flat floor motion matrix
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/floor.cjs" /tmp/velmora-jolt
+      - name: Run native step boundary matrix
+        working-directory: /tmp/velmora-jolt
+        run: node "$GITHUB_WORKSPACE/experiments/jolt/steps.cjs" /tmp/velmora-jolt
