@@ -1,0 +1,39 @@
+name: Jolt evaluation
+on:
+  push:
+    paths:
+      - '.github/workflows/jolt-evaluation.yml'
+      - 'experiments/jolt/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasm-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated pinned Jolt
+        run: |
+          mkdir -p /tmp/velmora-jolt
+          cd /tmp/velmora-jolt
+          npm init -y
+          npm install --save-exact jolt-physics@1.1.2
+      - name: Initialize WASM and verify controller bindings
+        working-directory: /tmp/velmora-jolt
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import init from 'jolt-physics/wasm-compat';
+          const J = await init();
+          for (const name of ['CharacterVirtual','CharacterVirtualSettings','ExtendedUpdateSettings','CapsuleShape','JoltInterface','Vec3']) {
+            assert.equal(typeof J[name], 'function', name);
+          }
+          assert.equal(typeof J.CharacterVirtual.prototype.ExtendedUpdate, 'function');
+          const shape = new J.CapsuleShape(.55,.35);
+          assert.ok(shape);
+          J.destroy(shape);
+          console.log('Jolt WASM and CharacterVirtual bindings initialized');
+          JS
