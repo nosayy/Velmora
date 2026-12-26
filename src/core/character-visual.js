@@ -63,6 +63,8 @@ export function characterJoints(state,phase,speed=undefined){
   const sway=moving?a*.018*profile.weight:0,twist=moving?a*.045*profile.weight:0;
   q.pelvis=[sway,py+bob,.04];q.chest=[-sway*.45,crouch?.23:py+.37+bob,lean];q.head=[-sway*.2,crouch?.39:py+.68+bob,lean-.035];
   if(swim){q.pelvis=[0,-.13,.12];q.chest=[0,.39,-.08];q.head=[0,.72,-.12];if(state==='dive'){q.pelvis=[0,-.1,.24];q.chest=[0,.04,-.20];q.head=[0,-.02,-.48];}}
+  const swimTravel=state==='swim'?clamp(v/1.5,0,1):0;
+  if(swimTravel>0){q.pelvis=[0,-.13,.12+.38*swimTravel];q.chest=[0,.39-.23*swimTravel,-.08-.18*swimTravel];q.head=[0,.72-.40*swimTravel,-.12-.43*swimTravel];}
   if(climb){q.chest=[0,.40,-.12];q.head=[0,.69,-.12];}
   for(const [side,k] of [['L',-1],['R',1]]){
    const w=a*k,step=gaitFoot(phase,side,profile),amp=moving?(.09+.22*profile.run)*profile.weight:0,lift=moving?step.lift:0;
@@ -74,7 +76,7 @@ export function characterJoints(state,phase,speed=undefined){
    q['foot'+side]=[k*.12,-h+.065+lift,moving?step.z:.015];
    if(air){q['elbow'+side]=[k*.25,.23,-.16];q['hand'+side]=[k*.22,.28,-.35];q['knee'+side]=[k*.12,-.28,-.25];q['foot'+side]=[k*.12,-.64,.08];}
    if(climb){const reach=state==='ladder'?w*.14:0;q['elbow'+side]=[k*.27,.49+reach,-.24];q['hand'+side]=[k*.19,.73+reach,-.38];q['knee'+side]=[k*.13,-.29-reach,-.25];q['foot'+side]=[k*.12,-.64-reach,-.23];}
-   if(swim){const reach=w*.24;q['elbow'+side]=[k*(.28+.07*Math.max(0,w)),.29+reach*.5,-.23];q['hand'+side]=[k*(.25+.12*Math.max(0,w)),.22+reach*.6,-.38-w*.09];q['knee'+side]=[k*.13,-.49,.18-w*.12];q['foot'+side]=[k*.12,-.76,.29+w*.12];if(state==='dive'){q['elbow'+side]=[k*.26,.03+reach*.4,-.33];q['hand'+side]=[k*.18,-.07+reach*.4,-.55];q['knee'+side]=[k*.13,-.25,.42-w*.08];q['foot'+side]=[k*.12,-.20,.68+w*.09];}}
+   if(swim){const reach=w*.24;q['elbow'+side]=[k*(.28+.07*Math.max(0,w)),.29+reach*.5,-.23];q['hand'+side]=[k*(.25+.12*Math.max(0,w)),.22+reach*.6,-.38-w*.09];q['knee'+side]=[k*.13,-.49,.18-w*.12];q['foot'+side]=[k*.12,-.76,.29+w*.12];if(swimTravel>0){const t=swimTravel;q['elbow'+side]=[k*(.28+.09*w),q.chest[1]-.10,-.23-w*.18*t];q['hand'+side]=[k*(.25+.15*w),q.chest[1]-.14,-.38-w*.30*t];q['hip'+side]=[k*.105,q.pelvis[1],q.pelvis[2]];q['knee'+side]=[k*.13,-.49+.27*t,.18+.48*t-w*.08];q['foot'+side]=[k*.12,-.76+.53*t,.29+.69*t+w*.12];}if(state==='dive'){q['elbow'+side]=[k*.26,.03+reach*.4,-.33];q['hand'+side]=[k*.18,-.07+reach*.4,-.55];q['knee'+side]=[k*.13,-.25,.42-w*.08];q['foot'+side]=[k*.12,-.20,.68+w*.09];}}
   }
  }
  if(GROUND_GAITS.has(state))stabilizeGroundPose(q);
