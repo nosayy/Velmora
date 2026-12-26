@@ -45,3 +45,14 @@ test('limb solver rejects non-finite target distance and segment lengths',()=>{
   assert.equal(solveLimb(a,b,c,c,[.4,v]),null);
  }
 });
+
+test('ladder planted foot preserves leg lengths while swing foot remains authored',()=>{
+ const c=new CharacterContacts(()=>null),site={x:10,z:3,halfDepth:1.35,height:3,kind:'ladder'};
+ for(const phase of [Math.PI/2,Math.PI*1.5]){
+  const q=characterJoints('ladder',phase),before=structuredClone(q),s=phase<Math.PI?'L':'R',swing=s==='L'?'R':'L';
+  c.apply(q,{x:10,y:1.1,z:4.83},{state:'ladder',yaw:0,phase},.016,site);
+  assert.deepEqual(q['foot'+swing],before['foot'+swing]);
+  assert.ok(Math.abs(dist(q['hip'+s],q['knee'+s])-.435)<1e-6);
+  assert.ok(Math.abs(dist(q['knee'+s],q['foot'+s])-.435)<1e-6);
+ }
+});
