@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {movementActions,actionRequest} from '../src/core/smart-controls.js';
+import {readFileSync} from 'node:fs';
+test('standing exposes jump and crouch, not a crawl button',()=>{
+ assert.equal(actionRequest(0,'primary'),'jump');assert.equal(actionRequest(0,'secondary'),'crouch');
+});
+test('crouch exposes stand and crawl using the same two action slots',()=>{
+ assert.equal(actionRequest(1,'primary'),'stand');assert.equal(actionRequest(1,'secondary'),'crawl');
+});
+test('prone exposes one action, to crouch; hidden input cannot issue a command',()=>{
+ assert.equal(actionRequest(2,'primary'),'crouch');assert.equal(actionRequest(2,'secondary'),null);
+});
+test('all supported postures have no more than two actions',()=>{
+ for(let mode=0;mode<3;mode++)assert.ok(Object.values(movementActions(mode)).filter(Boolean).length<=2);
+});
+test('HTML contains precisely two gameplay buttons; reset is in the debug menu',()=>{
+ const html=readFileSync(new URL('../src/jolt-lab.html',import.meta.url),'utf8');
+ const buttons=html.match(/<div id="buttons">([\s\S]*?)<\/div>/)[1];
+ assert.equal((buttons.match(/<button\b/g)||[]).length,2);
+ for(const id of ['primary','secondary'])assert.match(buttons,new RegExp('id="'+id+'"'));
+ assert.match(html,/<details id="lab-menu">[\s\S]*?id="reset"[\s\S]*?<\/details>/);
+});
