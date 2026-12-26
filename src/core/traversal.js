@@ -26,8 +26,10 @@ export function findStep(world,R,body,p,direction){
  const len=Math.hypot(direction.x,direction.z);if(len<.15)return null;
  const d={x:direction.x/len,y:0,z:direction.z/len};
  const ray=(o,v,max)=>world.castRay(new R.Ray(o,v),max,true,undefined,undefined,undefined,body);
- const foot=p.y-.9;
- const obstacle=ray({x:p.x,y:foot+.08,z:p.z},d,.55);
+ const support=ray({x:p.x,y:p.y,z:p.z},{x:0,y:-1,z:0},1.05);
+ if(!support)return null;
+ const foot=p.y-support.timeOfImpact;
+ const obstacle=ray({x:p.x,y:foot+.04,z:p.z},d,.55);
  if(!obstacle)return null;
  if(ray({x:p.x,y:foot+.36,z:p.z},d,.55))return null;
  const reach=obstacle.timeOfImpact+.14,x=p.x+d.x*reach,z=p.z+d.z*reach;
