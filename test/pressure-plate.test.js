@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {onPlate} from '../src/core/pressure-plate.js';test('plate bounds',()=>{assert.equal(onPlate({x:3,y:.9,z:5},3,5),true);assert.equal(onPlate({x:3,y:2,z:5},3,5),false);assert.equal(onPlate({x:4,y:.3,z:5},3,5),false);});
