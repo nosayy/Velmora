@@ -12,5 +12,6 @@ jobs:
       - run: npm run vendor
       - run: npm test
       - run: node --check src/jolt-lab.js
+      - run: node --check src/jolt-lab-runtime.js
       - run: node --check src/core/input.js
       - run: test -f vendor/jolt/jolt-physics.wasm-compat.js

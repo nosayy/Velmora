@@ -14,8 +14,8 @@ export class AutoStance {
    if(speed>.12)for(const p of this.passages){
     if(Math.abs(foot-p.floor)>.16)continue;
     const [along,side]=this.coords(p,x,z),forward=p.axis==='x'?dx:dz,lateral=p.axis==='x'?dz:dx;
-    const gap=Math.abs(along)-p.halfLength,margin=p.clearance<1.32?.34:.39;
-    if(gap>1.3||Math.abs(forward)/speed<.85||Math.abs(side)>p.halfWidth-margin)continue;
+    const gap=Math.abs(along)-p.halfLength,margin=p.clearance<1.32?.31:.39;
+    if(gap>1.3||Math.abs(along)<.001&&Math.abs(side)>p.halfWidth-margin||Math.abs(forward)/speed<.85||Math.abs(side)>p.halfWidth-margin)continue;
     if(gap>0&&(along*forward>=0||Math.abs(side+lateral/Math.abs(forward)*gap)>p.halfWidth-margin))continue;
     this.active=p;break;
    }
@@ -36,3 +36,4 @@ export class AutoStance {
   return {...next,pose};
  }
 }
+

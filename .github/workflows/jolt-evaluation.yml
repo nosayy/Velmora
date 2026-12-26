@@ -12,6 +12,8 @@ on:
       - 'src/core/movement-config.js'
       - 'src/core/smart-controls.js'
       - 'src/core/jolt-step-gate.js'
+      - 'src/core/performance.js'
+      - 'src/jolt-lab-runtime.js'
       - 'src/jolt-lab.js'
       - 'src/jolt-lab.html'
   workflow_dispatch:
