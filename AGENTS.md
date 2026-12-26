@@ -26,3 +26,6 @@ Owner approved 2026-12-26. Applies to every contributor and AI development sessi
 
 ## Acceptance and reporting
 Record evidence in docs/test-results; maintain known issues and roadmap. Never equate commit count with progress. Current iteration 106 native crouch suite passed 5/5; browser/device acceptance pending at time of writing. Recheck live status before continuing.
+
+## Adaptive block size
+If a large implementation block exceeds available capabilities, immediately reduce scope to the largest executable coherent block. Prefer a completed smaller implementation, fix or test over repeated planning-only reports. Do not increment implementation iterations for status checks alone.
