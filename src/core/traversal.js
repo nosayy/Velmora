@@ -1,4 +1,5 @@
 import {MOVE} from './movement-config.js';
+import {stepEligibility} from './step-eligibility.js';
 export function findLedge(world,R,body,position,direction){
  const len=Math.hypot(direction.x,direction.z);if(len<.2)return null;
  const dir={x:direction.x/len,y:0,z:direction.z/len};
@@ -30,10 +31,12 @@ export function findStep(world,R,body,p,direction){
  if(!obstacle)return null;
  if(ray({x:p.x,y:foot+.36,z:p.z},d,.55))return null;
  const reach=obstacle.timeOfImpact+.14,x=p.x+d.x*reach,z=p.z+d.z*reach;
- const top=ray({x,y:foot+.4,z},{x:0,y:-1,z:0},.4);
+ const top=world.castRayAndGetNormal(new R.Ray({x,y:foot+.4,z},{x:0,y:-1,z:0}),.4,true,undefined,undefined,undefined,body);
  if(!top)return null;
  const rise=.4-top.timeOfImpact;
- if(rise<.06||rise>.25)return null;
+ const far=ray({x:x+d.x*.20,y:foot+.4,z:z+d.z*.20},{x:0,y:-1,z:0},.4);
+ if(!far||Math.abs(far.timeOfImpact-top.timeOfImpact)>.015)return null;
+ if(rise<.06||!stepEligibility({grounded:true,rise,tread:.20,clearance:true,normalY:top.normal.y,dynamic:top.collider.parent()?.isDynamic()===true}))return null;
  const target={x:p.x,y:p.y+rise+.025,z:p.z};
  if(world.intersectionWithShape(target,{x:0,y:0,z:0,w:1},new R.Capsule(.55,.35),undefined,undefined,undefined,body))return null;
  return target;
