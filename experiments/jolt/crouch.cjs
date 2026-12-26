@@ -19,8 +19,10 @@ box(3,1.55,0,1.5,.15,2);
 const cs=new J.CharacterVirtualSettings(),standing=new J.CapsuleShape(.55,.35),short=new J.CapsuleShape(.25,.35);standing.AddRef();short.AddRef();cs.mShape=standing;
 const p=new J.RVec3(0,1.5,0),c=new J.CharacterVirtual(cs,p,q,physics);
 const bp=new J.DefaultBroadPhaseLayerFilter(ovb,1),ol=new J.DefaultObjectLayerFilter(pair,1),bf=new J.BodyFilter(),sf=new J.ShapeFilter(),u=new J.ExtendedUpdateSettings(),g=new J.Vec3(0,-9.81,0);
+const {changeStance}=await import('../../src/core/jolt-stance.js');
+const poses=[{shape:standing,halfHeight:.9},{shape:short,halfHeight:.6}],filters=[bp,ol,bf,sf,world.GetTempAllocator()];
 let crouched=false;
-function stance(next){const p=c.GetPosition(),oldPos=new J.RVec3(p.GetX(),p.GetY(),p.GetZ()),target=new J.RVec3(p.GetX(),p.GetY()+(next?-.3:.3),p.GetZ());c.SetPosition(target);const ok=c.SetShape(next?short:standing,.015,bp,ol,bf,sf,world.GetTempAllocator());if(ok)crouched=next;else c.SetPosition(oldPos);J.destroy(target);J.destroy(oldPos);return ok;}
+function stance(next){const ok=changeStance(J,c,poses[+crouched],poses[+next],filters);if(ok)crouched=next;return ok;}
 function tick(speed=0){const old=c.GetLinearVelocity();const vy=c.GetGroundState()===J.EGroundState_OnGround?0:old.GetY();const v=new J.Vec3(speed,vy-9.81/60,0);c.SetLinearVelocity(v);c.ExtendedUpdate(1/60,g,u,bp,ol,bf,sf,world.GetTempAllocator());world.Step(1/60,1);J.destroy(v);}
 function run(n,speed=0){for(let i=0;i<n;i++)tick(speed);}
 run(120);const base=c.GetPosition().GetY()-.9;assert.ok(stance(true),'crouch succeeds');run(60);assert.ok(Math.abs(c.GetPosition().GetY()-.6-base)<.03,'feet preserved');console.log('PASS crouch feet');
@@ -28,4 +30,5 @@ assert.ok(stance(false),'stand in open');run(60);assert.ok(Math.abs(c.GetPositio
 run(240,1.6);assert.ok(c.GetPosition().GetX()<1.5,'standing blocked');assert.ok(stance(true));run(150,.8);assert.ok(c.GetPosition().GetX()>2&&c.GetPosition().GetX()<4.5,'entered tunnel');console.log('PASS low passage');
 assert.equal(stance(false),false,'standing under roof blocked');assert.ok(crouched);run(60);assert.ok(Math.abs(c.GetPosition().GetY()-.6-base)<.03);console.log('PASS ceiling clearance');
 run(300,.8);assert.ok(c.GetPosition().GetX()>5);assert.ok(stance(false));run(60);assert.ok(Math.abs(c.GetPosition().GetY()-.9-base)<.03);console.log('PASS exit and stand');
+for(let i=0;i<20;i++){assert.ok(stance(true));run(3,.8);assert.ok(stance(false));run(3,.8);}assert.ok(Math.abs(c.GetPosition().GetY()-.9-base)<.03);console.log('PASS repeated moving stance transitions');
 })().catch(e=>{console.error(e);process.exitCode=1;});
