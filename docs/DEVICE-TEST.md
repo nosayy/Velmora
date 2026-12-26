@@ -14,3 +14,7 @@ Serve the extracted build via a local HTTP server (not file://). Open index.html
 - Source: https://jrouwe.github.io/JoltPhysics/class_rotated_translated_shape_settings.html and https://jrouwe.github.io/JoltPhysics/class_capsule_shape_settings.html. Native shape creation and original crawl test passed in CI 52006083580; the JavaScript binding expects CapsuleShapeSettings. New heading system is discrete (22.5°); it is not continuous swept rotation or final animation.
 
 Regression correction: the previous oblique wall was only 24 m long, so 12 high-speed cases could walk around its end and still fail the test's X-position assertion. Extend the wall to 50 m within the 60 m floor and use the exact same auto-step height guard as the browser lab. All 80 oblique cases pass locally on Jolt 1.1.2 with this fixture; corner acceptance remains a device test.
+
+## Greybox 1 / 109 Smart Controls
+- Confirm only two gameplay buttons in standing/crouch, one while prone; reset is inside the lab-only menu. Move and use contextual actions simultaneously; verify blocked rise leaves the previous action labels, then exit tunnel and rise. Space uses primary context; C/P shortcuts remain; R resets lab. No change to Jolt collision mechanics.
+- Input design references: https://developer.apple.com/design/human-interface-guidelines/game-controls ; https://gameaccessibilityguidelines.com/full-list/ ; https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action .
