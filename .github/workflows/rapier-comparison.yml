@@ -16,6 +16,8 @@ jobs:
       - name: Install isolated candidate under existing import name
         env:
           ENGINE: ${{ matrix.engine }}
-        run: npm install --no-save --ignore-scripts "@dimforge/rapier3d-compat@npm:$ENGINE"
+        run: |
+          npm pkg set "dependencies.@dimforge/rapier3d-compat=npm:$ENGINE"
+          npm install --ignore-scripts
       - run: npm ls @dimforge/rapier3d-compat
       - run: npm test
