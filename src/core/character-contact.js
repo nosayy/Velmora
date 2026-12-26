@@ -82,6 +82,19 @@ export class CharacterContacts {
    }
   }else{
    this.offsets.L=this.offsets.R=0;this.anchors.L=this.anchors.R=null;this.stance=null;
+   // Ladder feet follow the authored rung grid, only during the planted half-cycle.
+   if(site&&m.state==='ladder'){
+    for(const [s,k] of [['L',-1],['R',1]]){
+     if(Math.sin(m.phase??0)*k>0)continue;
+     const foot=q['foot'+s],w=worldPoint(p,m.yaw,foot);
+     const rung=.22+Math.round((w[1]-.22)/.28)*.28;
+     if(rung<.22-1e-6||rung>=site.height)continue;
+     const target=localPoint(p,m.yaw,[site.x+k*.12,rung+.035,site.z+(m.face??1)*(site.halfDepth+.13)]);
+     if(Math.hypot(...target.map((v,i)=>v-foot[i]))>.25)continue;
+     const solved=solveLimb(q['hip'+s],q['knee'+s],foot,target,LEG_LENGTHS);
+     if(solved){q['knee'+s]=solved.mid;q['foot'+s]=solved.end;}
+    }
+   }
    if(site&&(m.state==='ladder'||m.state==='hang'||m.state==='path'&&site.kind!=='ladder')){
     for(const [s,k] of [['L',-1],['R',1]]){
      const hand=q['hand'+s],w=worldPoint(p,m.yaw,hand);
