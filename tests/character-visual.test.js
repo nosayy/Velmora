@@ -47,3 +47,13 @@ test('crawl contact points lower toward the floor; swimming head reaches the sur
  assert.ok(crawl.handL[1]<-.20&&crawl.footR[1]<-.20);
  assert.ok(swim.head[1]>.65&&dive.head[1]<.2);
 });
+
+test('moving surface swim tilts forward and raises feet relative to treading',()=>{
+ const idle=characterJoints('swim',0,0),moving=characterJoints('swim',0,1.5);
+ assert.ok(moving.head[2]<idle.head[2]);assert.ok(moving.footL[1]>idle.footL[1]);
+ assert.ok(moving.pelvis[2]>idle.pelvis[2]);
+});
+test('jump and fall have distinct silhouettes',()=>{
+ const jump=characterJoints('jump',0),fall=characterJoints('fall',0);
+ assert.notEqual(jump.kneeL[1],jump.kneeR[1]);assert.ok(fall.handR[0]>jump.handR[0]);
+});
