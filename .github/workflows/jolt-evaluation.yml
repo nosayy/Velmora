@@ -37,3 +37,39 @@ jobs:
           J.destroy(shape);
           console.log('Jolt WASM and CharacterVirtual bindings initialized');
           JS
+      - name: Verify world and virtual character construction
+        working-directory: /tmp/velmora-jolt
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import init from 'jolt-physics/wasm-compat';
+          const J = await init();
+          const settings = new J.JoltSettings();
+          const pair = new J.ObjectLayerPairFilterTable(2);
+          pair.EnableCollision(0,1);
+          pair.EnableCollision(1,1);
+          const broad = new J.BroadPhaseLayerInterfaceTable(2,2);
+          const b0 = new J.BroadPhaseLayer(0), b1 = new J.BroadPhaseLayer(1);
+          broad.MapObjectToBroadPhaseLayer(0,b0);
+          broad.MapObjectToBroadPhaseLayer(1,b1);
+          settings.mObjectLayerPairFilter = pair;
+          settings.mBroadPhaseLayerInterface = broad;
+          settings.mObjectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(broad,2,pair,2);
+          const world = new J.JoltInterface(settings);
+          const physics = world.GetPhysicsSystem();
+          const cs = new J.CharacterVirtualSettings();
+          cs.mShape = new J.CapsuleShape(.55,.35);
+          cs.mMaxSlopeAngle = Math.PI/4;
+          const p = new J.RVec3(0,1.5,0), q = new J.Quat(0,0,0,1);
+          const character = new J.CharacterVirtual(cs,p,q,physics);
+          assert.ok(Math.abs(character.GetPosition().GetY()-1.5)<.001);
+          console.log('Jolt world and CharacterVirtual constructed');
+          J.destroy(character);
+          J.destroy(cs);
+          J.destroy(p);
+          J.destroy(q);
+          J.destroy(settings);
+          J.destroy(world);
+          J.destroy(b0);
+          J.destroy(b1);
+          JS
