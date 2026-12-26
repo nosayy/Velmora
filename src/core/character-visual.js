@@ -66,8 +66,8 @@ export function characterJoints(state,phase,speed=undefined){
   for(const [side,k] of [['L',-1],['R',1]]){
    const w=a*k,step=gaitFoot(phase,side,profile),amp=moving?(.09+.22*profile.run)*profile.weight:0,lift=moving?step.lift:0;
    q['shoulder'+side]=[k*.205,q.chest[1],q.chest[2]];
-   q['elbow'+side]=[k*.24,q.chest[1]-.25, q.chest[2]-(moving?step.z*.55:0)];
-   q['hand'+side]=[k*.22,q.chest[1]-.47+(moving?Math.abs(w)*.08:0),q.chest[2]-(moving?step.z*.8:0)];
+   q['elbow'+side]=[k*.225,q.chest[1]-.26, q.chest[2]-(moving?step.z*.38:0)];
+   q['hand'+side]=[k*.21,q.chest[1]-.51+(moving?profile.run*.12*Math.abs(w):0),q.chest[2]-(moving?step.z*.75:0)-.025];
    q['hip'+side]=[k*.105,q.pelvis[1],q.pelvis[2]];
    q['knee'+side]=[k*.11,crouch?-.32:-.38+lift,crouch?-.24:-.16+(moving?step.z*.4:0)];
    q['foot'+side]=[k*.12,-h+.065+lift,moving?step.z:.015];
