@@ -20,12 +20,11 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm run vendor
-      - name: Stable foundation checks (legacy physics diagnostics remain in CI)
-        run: node --test $(find test -name '*.test.js' ! -name 'floor-geometry.test.js' ! -name 'kinematic-motion.test.js' ! -name 'traversal.test.js' | sort)
+      - run: npm test
       - name: Check experimental browser module syntax
         run: node --check src/jolt-lab.js
       - run: node scripts/build.mjs
-      - run: test -f dist/vendor/three/three.module.js && test -f dist/vendor/rapier/rapier.mjs
+      - run: test -f dist/vendor/three/three.module.js && test -f dist/vendor/jolt/jolt-physics.wasm-compat.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
