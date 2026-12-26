@@ -13,5 +13,7 @@ Open http://localhost:8080. Alternatively serve the extracted CI artifact with a
 ## Controls
 WASD, Shift sprint, Space jump, C crouch, drag camera; mobile joystick and action buttons.
 ## Status
-Jolt Physics 1.1.2 is the sole active physics engine. The root opens the Greybox 1 lab. Iteration 104 passed user mobile testing; crouch in 105 awaits validation.
+Jolt Physics 1.1.2 is the sole active physics engine. The root opens the Greybox 1 lab. Iteration 104 passed user mobile testing; iteration 106 native crouch tests passed 5/5; mobile acceptance pending.
 [Production baseline](docs/GDD-PRODUCTION-BASELINE.md) | [Device test](docs/DEVICE-TEST.md)
+
+[Mandatory development workflow and roadmap](AGENTS.md)
