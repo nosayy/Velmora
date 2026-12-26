@@ -6,6 +6,7 @@ on:
       - 'experiments/jolt/**'
       - 'src/core/jolt-stance.js'
       - 'src/core/auto-stance.js'
+      - 'src/core/traversal.js'
       - 'src/core/smart-controls.js'
       - 'src/core/jolt-step-gate.js'
       - 'src/jolt-lab.js'
@@ -15,7 +16,7 @@ on:
       suite:
         description: Test suite (all for final regression)
         type: choice
-        options: [all, steps, dynamics, locomotion, floor, crouch, crawl, auto-stance]
+        options: [all, steps, dynamics, locomotion, floor, crouch, crawl, auto-stance, traversal]
         default: all
 permissions:
   contents: read
@@ -117,3 +118,7 @@ jobs:
         if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'auto-stance') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/auto-stance.cjs" /tmp/velmora-jolt
+      - name: Run marked vault, ledge and ladder scenarios
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'traversal') }}
+        working-directory: /tmp/velmora-jolt
+        run: node "$GITHUB_WORKSPACE/experiments/jolt/traversal.cjs" /tmp/velmora-jolt
