@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {traversalPose as p} from '../src/core/traversal.js';const a={x:0,y:0,z:0},b={x:2,y:1,z:3};test('mantle endpoints',()=>{assert.deepEqual(p(a,b,0),a);assert.deepEqual(p(a,b,1),b)});test('lift before crossing',()=>assert.deepEqual(p(a,b,.5),{x:0,y:1,z:0}));
