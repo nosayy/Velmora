@@ -11,9 +11,9 @@ npx --yes http-server dist -p 8080
 ```
 Open http://localhost:8080. Alternatively serve the extracted CI artifact with any static HTTP server. Do not open via file://.
 ## Controls
-WASD, Shift sprint, Space contextual action, C crouch, P crawl, R lab reset, drag camera. Mobile: joystick and at most two contextual action slots (stand: jump/crouch, crouched: stand/crawl, prone: rise to crouch). Reset is in the lab menu.
+WASD, Shift sprint, Space contextual action, C crouch, P crawl, R lab reset, drag camera. Mobile: joystick and at most two contextual action slots (stand: jump/crouch, crouched: stand, automatic passage: no action necessary). Reset is in the lab menu.
 ## Status
-Jolt Physics 1.1.2 is the sole active physics engine. The root opens the Greybox 1 lab. Iteration 104 curb and version fixes and iteration 107 crouch were accepted on the owner's device. Iteration 108 adds horizontal capsule crawling at 0.6 m/s, 80 cm clearance course and collision-checked discrete heading changes; device acceptance pending. Iteration 109 restores Smart Controls with no extra action buttons.
+Jolt Physics 1.1.2 is the sole active physics engine. The root opens the Greybox 1 lab. Iteration 104 curb and version fixes and iteration 107 crouch were accepted on the owner's device. Iteration 108 adds horizontal capsule crawling at 0.6 m/s, 80 cm clearance course and collision-checked discrete heading changes; device acceptance pending. Iteration 109 restores Smart Controls; iteration 110 adds automatic stance selection at marked 140/80 cm passages, no separate mobile crawl action. Manual C/P keyboard fallback retained, device validation pending.
 [Production baseline](docs/GDD-PRODUCTION-BASELINE.md) | [Device test](docs/DEVICE-TEST.md)
 
 [Mandatory development workflow and roadmap](AGENTS.md)
