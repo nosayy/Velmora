@@ -1,6 +1,6 @@
 # Jolt evaluation — Greybox 1
 
-Candidate: JoltPhysics.js single-threaded WASM, CharacterVirtual. Keep Rapier production path unchanged until acceptance.
+Active engine: JoltPhysics.js 1.1.2 single-threaded WASM, CharacterVirtual. Previous runtime retired. General world geometry and remaining mechanics still require validation.
 
 ## Primary references
 - https://jrouwe.github.io/JoltPhysics/class_character_virtual.html
@@ -14,4 +14,4 @@ Use native ExtendedUpdate (Update, StickToFloor, WalkStairs), explicit gravity a
 2. Reproduce flat-floor tests at 10, 20, 60 m widths and all directions; capsule height 1.8 m, radius .35 m.
 3. Test 18/25/26 cm obstacles at all four existing gait speeds, oblique entry, consecutive stairs, slopes, jumping, moving platforms and props.
 4. Verify memory disposal, frame pacing, sustained mobile performance and offline asset loading.
-5. Only then integrate with existing lab and migrate production physics. No paid services. No claim of passing before CI and device tests.
+5. Port remaining mechanics into the Jolt lab. No paid services. No claim of passing before CI and device tests.
