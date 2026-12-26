@@ -1,9 +1,9 @@
-// Smart Controls: stable two-slot gameplay input; no new button for every mechanic.
-// Contexts must be selected from accepted physical stance, never the requested stance.
+// Contexts reflect accepted physical stance. Automatic passage needs only movement.
 const contexts=Object.freeze([
  Object.freeze({primary:Object.freeze({label:'Skok',command:'jump'}),secondary:Object.freeze({label:'Prikrčiť',command:'crouch'})}),
- Object.freeze({primary:Object.freeze({label:'Vstať',command:'stand'}),secondary:Object.freeze({label:'Plaziť',command:'crawl'})}),
+ Object.freeze({primary:Object.freeze({label:'Vstať',command:'stand'}),secondary:null}),
  Object.freeze({primary:Object.freeze({label:'Prikrčiť',command:'crouch'}),secondary:null})
 ]);
-export function movementActions(mode){return contexts[mode]??contexts[0];}
-export function actionRequest(mode,slot){return movementActions(mode)[slot]?.command??null;}
+const automatic=Object.freeze({primary:null,secondary:null});
+export function movementActions(mode,locked=false){return locked?automatic:contexts[mode]??contexts[0];}
+export function actionRequest(mode,slot,locked=false){return movementActions(mode,locked)[slot]?.command??null;}
