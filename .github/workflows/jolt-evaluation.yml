@@ -9,7 +9,7 @@ on:
       suite:
         description: Test suite (all for final regression)
         type: choice
-        options: [all, steps, dynamics, locomotion, floor]
+        options: [all, steps, dynamics, locomotion, floor, crouch]
         default: all
 permissions:
   contents: read
@@ -96,6 +96,10 @@ jobs:
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/dynamics.cjs" /tmp/velmora-jolt
       - name: Run oblique approach matrix
-        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'steps') }}
+        if: ${{ always() && (inputs.suite == 'all' || inputs.suite == 'steps') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/oblique.cjs" /tmp/velmora-jolt
+      - name: Run crouch and ceiling clearance
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'crouch') }}
+        working-directory: /tmp/velmora-jolt
+        run: node "$GITHUB_WORKSPACE/experiments/jolt/crouch.cjs" /tmp/velmora-jolt
