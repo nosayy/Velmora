@@ -5,8 +5,8 @@ import {readFileSync} from 'node:fs';
 test('standing exposes jump and crouch, not a crawl button',()=>{
  assert.equal(actionRequest(0,'primary'),'jump');assert.equal(actionRequest(0,'secondary'),'crouch');
 });
-test('crouch exposes stand and crawl using the same two action slots',()=>{
- assert.equal(actionRequest(1,'primary'),'stand');assert.equal(actionRequest(1,'secondary'),'crawl');
+test('crouch exposes stand only; crawl is automatic',()=>{
+ assert.equal(actionRequest(1,'primary'),'stand');assert.equal(actionRequest(1,'secondary'),null);
 });
 test('prone exposes one action, to crouch; hidden input cannot issue a command',()=>{
  assert.equal(actionRequest(2,'primary'),'crouch');assert.equal(actionRequest(2,'secondary'),null);
@@ -21,3 +21,5 @@ test('HTML contains precisely two gameplay buttons; reset is in the debug menu',
  for(const id of ['primary','secondary'])assert.match(buttons,new RegExp('id="'+id+'"'));
  assert.match(html,/<details id="lab-menu">[\s\S]*?id="reset"[\s\S]*?<\/details>/);
 });
+
+test('automatic passage hides all action slots and suppresses requests',()=>{for(let mode=0;mode<3;mode++){assert.equal(actionRequest(mode,'primary',true),null);assert.equal(actionRequest(mode,'secondary',true),null);}});
