@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {stressStep} from '../src/core/fragile-platform.js';test('load accumulates and unload recovers',()=>{assert.equal(stressStep(0,true,2.5),1);assert.equal(stressStep(.5,false,2.5),0);assert.equal(stressStep(.9,true,5),1);});
