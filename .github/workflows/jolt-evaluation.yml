@@ -5,6 +5,8 @@ on:
       - '.github/workflows/jolt-evaluation.yml'
       - 'experiments/jolt/**'
       - 'src/core/jolt-stance.js'
+      - 'src/jolt-lab.js'
+      - 'src/jolt-lab.html'
   workflow_dispatch:
     inputs:
       suite:
@@ -81,23 +83,23 @@ jobs:
           J.destroy(b1);
           JS
       - name: Run flat floor motion matrix
-        if: ${{ always() && github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'floor') }}
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'floor') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/floor.cjs" /tmp/velmora-jolt
       - name: Run native step boundary matrix
-        if: ${{ always() && (inputs.suite == 'all' || inputs.suite == 'steps') }}
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'steps') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/steps.cjs" /tmp/velmora-jolt
       - name: Run full locomotion scenarios
-        if: ${{ always() && github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'locomotion') }}
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'locomotion') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/locomotion.cjs" /tmp/velmora-jolt
       - name: Run dynamic interaction scenarios
-        if: ${{ always() && github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'dynamics') }}
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'dynamics') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/dynamics.cjs" /tmp/velmora-jolt
       - name: Run oblique approach matrix
-        if: ${{ always() && (inputs.suite == 'all' || inputs.suite == 'steps') }}
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'steps') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/oblique.cjs" /tmp/velmora-jolt
       - name: Run crouch and ceiling clearance
