@@ -5,6 +5,12 @@ on:
       - '.github/workflows/jolt-evaluation.yml'
       - 'experiments/jolt/**'
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Test suite (all for final regression)
+        type: choice
+        options: [all, steps, dynamics, locomotion, floor]
+        default: all
 permissions:
   contents: read
 jobs:
@@ -74,18 +80,18 @@ jobs:
           J.destroy(b1);
           JS
       - name: Run flat floor motion matrix
-        if: always()
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'floor') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/floor.cjs" /tmp/velmora-jolt
       - name: Run native step boundary matrix
-        if: always()
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'steps') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/steps.cjs" /tmp/velmora-jolt
       - name: Run full locomotion scenarios
-        if: always()
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'locomotion') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/locomotion.cjs" /tmp/velmora-jolt
       - name: Run dynamic interaction scenarios
-        if: always()
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'dynamics') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/dynamics.cjs" /tmp/velmora-jolt
