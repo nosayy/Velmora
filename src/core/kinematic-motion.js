@@ -1,0 +1,8 @@
+import {MOVE,jumpSpeed} from './movement-config.js';
+import {groundMovement} from './ground-controller.js';
+// Position-based kinematic movement; gravity is integrated explicitly.
+export class KinematicMotion {
+ constructor(controller,body,collider){this.controller=controller;this.body=body;this.collider=collider;this.vertical=0;this.grounded=false;}
+ reset(){this.vertical=0;this.grounded=false;}
+ step(planar,jump,dt=1/MOVE.hz){if(jump&&this.grounded){this.vertical=jumpSpeed;this.grounded=false;}else this.vertical-=MOVE.gravity*dt;const desired={x:planar.x*dt,y:this.vertical*dt,z:planar.z*dt};const m=groundMovement(this.controller,this.collider,desired,c=>c.parent()?.handle!==this.body.handle);const p=this.body.translation();this.body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});this.grounded=m.grounded;if(this.grounded&&this.vertical<0||this.vertical>0&&m.y<desired.y-.001)this.vertical=0;return m;}
+}
