@@ -85,3 +85,7 @@ jobs:
         if: always()
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/locomotion.cjs" /tmp/velmora-jolt
+      - name: Run dynamic interaction scenarios
+        if: always()
+        working-directory: /tmp/velmora-jolt
+        run: node "$GITHUB_WORKSPACE/experiments/jolt/dynamics.cjs" /tmp/velmora-jolt
