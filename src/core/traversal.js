@@ -17,3 +17,5 @@ export function findLedge(world,R,body,position,direction){
 }
 
 export function traversalPose(start,end,progress){const t=Math.max(0,Math.min(1,progress));const smooth=x=>x*x*(3-2*x);const lift=smooth(Math.min(1,t*2));const across=smooth(Math.max(0,t*2-1));return {x:start.x+(end.x-start.x)*across,y:start.y+(end.y-start.y)*lift,z:start.z+(end.z-start.z)*across};}
+
+export function ladderNearby(p,l){return Math.abs(p.x-l.x)<.65&&Math.abs(p.z-l.z)<.85&&p.y>=l.bottom-.2&&p.y<=l.top+.2;}
