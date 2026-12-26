@@ -1,10 +1,10 @@
-import {isPlantPhase} from './character-gait.js?v=118';
+import {isPlantPhase} from './character-gait.js?v=119';
 // Presentation-only contact queries. No change to CharacterVirtual, velocity or collision.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export class JoltFootProbe {
- constructor(J,physics,filters){
-  this.J=J;this.query=physics.GetNarrowPhaseQuery();this.filters=filters.slice(0,4);
-  this.origin=new J.RVec3(0,0,0);this.direction=new J.Vec3(0,-.52,0);
+ constructor(J,physics,filters,range=.52){
+  this.J=J;this.range=range;this.query=physics.GetNarrowPhaseQuery();this.filters=filters.slice(0,4);
+  this.origin=new J.RVec3(0,0,0);this.direction=new J.Vec3(0,-range,0);
   this.ray=new J.RRayCast(this.origin,this.direction);this.settings=new J.RayCastSettings();this.collector=new J.CastRayClosestHitCollisionCollector();
  }
  height(x,y,z){
@@ -13,7 +13,7 @@ export class JoltFootProbe {
   if(!this.collector.HadHit())return null;
   const f=this.collector.mHit.mFraction;
   // A ray starting inside a body is not a valid contact surface.
-  return f>1e-4&&f<=1?y-.52*f:null;
+  return f>1e-4&&f<=1?y-this.range*f:null;
  }
  dispose(){const J=this.J;for(const x of [this.collector,this.settings,this.ray,this.origin,this.direction])J.destroy(x);}
 }
@@ -82,13 +82,17 @@ export class CharacterContacts {
    }
   }else{
    this.offsets.L=this.offsets.R=0;this.anchors.L=this.anchors.R=null;this.stance=null;
-   if(site&&(m.state==='ladder'||m.state==='hang')){
+   if(site&&(m.state==='ladder'||m.state==='hang'||m.state==='path'&&site.kind!=='ladder')){
     for(const [s,k] of [['L',-1],['R',1]]){
      const hand=q['hand'+s],w=worldPoint(p,m.yaw,hand);
-     const y=m.state==='ladder'?clamp(.22+Math.round((w[1]-.22)/.28)*.28,.22,2.74):site.height;
-     const target=localPoint(p,m.yaw,[site.x+k*.19,y,site.z+site.halfDepth+.07]);
+     const y=m.state==='ladder'?clamp(.22+Math.round((w[1]-.22)/.28)*.28,.22,site.height-.12):site.height+.035;
+     const face=m.face??1,edge=site.z+face*site.halfDepth;
+     // Hands release after crossing the original ledge face, never pull root.
+     if(m.state==='path'&&(p.z-edge)*face<-.24)continue;
+     const x=m.state==='path'?clamp(p.x+k*.19,site.x-site.halfWidth+.12,site.x+site.halfWidth-.12):site.x+k*.19;
+     const target=localPoint(p,m.yaw,[x,y,edge+face*(m.state==='ladder'?.07:.025)]);
      if(Math.hypot(...target.map((v,i)=>v-hand[i]))>.48)continue;
-     const solved=solveLimb(q['shoulder'+s],q['elbow'+s],hand,target);
+     const solved=solveLimb(q['shoulder'+s],q['elbow'+s],hand,target,m.state==='path'?ARM_LENGTHS:undefined);
      if(solved){q['elbow'+s]=solved.mid;q['hand'+s]=solved.end;this.count++;}
     }
    }

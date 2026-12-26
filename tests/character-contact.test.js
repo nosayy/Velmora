@@ -29,3 +29,8 @@ test('authored ladder and ledge hand targets are reachable or bounded; no contac
  }
  contacts.apply(characterJoints('swim',0),{x:0,y:0,z:0},{state:'swim',yaw:0},.016);assert.equal(contacts.count,0);
 });
+test('mantle contacts use entry face and release after crossing the edge',()=>{
+ const c=new CharacterContacts(()=>null),site={x:0,z:0,halfWidth:1.2,halfDepth:.4,height:1.15,kind:'ledge'},m={state:'path',face:1,yaw:0};
+ let q=characterJoints('path',0);c.apply(q,{x:0,y:.87,z:.9},m,.016,site);assert.ok(c.count>0);
+ q=characterJoints('path',0);c.apply(q,{x:0,y:2.14,z:0},m,.016,site);assert.equal(c.count,0);
+});

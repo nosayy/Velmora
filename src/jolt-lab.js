@@ -1,5 +1,5 @@
 // Browser entrypoint. The same runtime is exercised by integration tests.
-import {startLab} from './jolt-lab-runtime.js?v=118';
+import {startLab} from './jolt-lab-runtime.js?v=119';
 const hud=document.querySelector('#hud');
 try {
  const T=await import('../vendor/three/three.module.js');
@@ -8,7 +8,7 @@ try {
  startLab({T,J});
 } catch(error){
  const message=String(error?.message??error);
- hud.textContent=/WebGL/i.test(message)?'VELMORA | 118 | WebGL 2 nie je dostupné v tomto prehliadači. Skús zariadenie s podporou WebGL 2.':'VELMORA | 118 | Chyba spustenia: '+message;
+ hud.textContent=/WebGL/i.test(message)?'VELMORA | 119 | WebGL 2 nie je dostupné v tomto prehliadači. Skús zariadenie s podporou WebGL 2.':'VELMORA | 119 | Chyba spustenia: '+message;
  console.error(error);
 }
 

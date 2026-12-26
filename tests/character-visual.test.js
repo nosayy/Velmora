@@ -33,3 +33,17 @@ test('all procedural poses deform a real weighted skin with finite vertices and 
  }}
  assert.equal(visual.root.children.length,1);assert.notDeepEqual(characterJoints('walk',0),characterJoints('walk',Math.PI/2));visual.dispose();
 });
+test('vault facing stays on the entry face through the entire native path',()=>{
+ const site={id:'vault',kind:'vault',x:0,z:0,halfDepth:.4,height:.6};
+ for(const side of [-1,1]){
+  const m=new CharacterMotion({...s,z:side});
+  for(let i=0;i<80;i++)m.step({...s,z:side*(1-i/40),traversal:'path',traversalSite:site},1/60);
+  assert.equal(m.snapshot().face,side);
+  assert.ok(Math.abs(Math.cos(m.yaw)-side)<.01);
+ }
+});
+test('crawl contact points lower toward the floor; swimming head reaches the surface',()=>{
+ const crawl=characterJoints('crawl',0),swim=characterJoints('swim',0),dive=characterJoints('dive',0);
+ assert.ok(crawl.handL[1]<-.20&&crawl.footR[1]<-.20);
+ assert.ok(swim.head[1]>.65&&dive.head[1]<.2);
+});
