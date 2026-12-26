@@ -11,6 +11,11 @@ Owner approved 2026-12-26. Applies to every contributor and AI development sessi
 - English game default, Slovak localization later, Slovak lab signs; SK/EN voice pipeline. Web testing until final APK packaging, per owner instruction. Android packaging risk remains open until verified.
 - Keep approved scope distinct from proposals in the GDD. Singleplayer first; co-op after release. No unrelated mechanics until movement acceptance. Greybox 1 is a stage, iteration numbers are not stages.
 
+## Mandatory continuity gate — avoid repeating decisions
+- Before implementation, read [GDD baseline](docs/GDD-PRODUCTION-BASELINE.md), [mobile traversal research](docs/MOBILE-TRAVERSAL-RESEARCH.md), [device acceptance notes](docs/DEVICE-TEST.md) and this file. For each new mechanic, cross-check existing decisions and actual main code before researching further. Do not rediscover the same design or introduce conflicting controls. Reuse documented research; look up new evidence only for unanswered implementation questions.
+- At the end of each implementation block, update the relevant project documentation with confirmed behavior, tests, current iteration, unresolved problems and next concrete block. The owner command 'pokračuj' means resume from that record, not another planning cycle. Do not mark proposals as approved or device-tested.
+- Automatic context traversal is the preferred next stance experiment: designated passage, player intent, collision clearance and safe restore of previous manual stance. Retain manual jump and stealth intent. No permanent crawl button added for a mechanic already covered by context. See the documented proposal; verify before integration.
+
 ## Smart Controls — binding design constraint
 - Android gameplay uses one movement joystick, camera drag and at most two context-sensitive action slots. Reuse these slots as context changes; never add a permanent dedicated button per mechanic. Start from the prior Smart Controls 1.0 decision (2026-12-26). Debug/reset belongs in a separate lab-only utility menu, never the gameplay controls.
 - Preserve automatic traversal where safe (stairs and low steps, contextual climbing, water transitions and checkpoints as their systems are completed); joystick deflection controls movement speed. No extra permanent sprint button. Do not mark planned automation implemented before tests.
