@@ -15,3 +15,5 @@ export function findLedge(world,R,body,position,direction){
  if(world.intersectionWithShape({x,y,z},{x:0,y:0,z:0,w:1},shape,undefined,undefined,undefined,body))return null;
  return {x,y,z};
 }
+
+export function traversalPose(start,end,progress){const t=Math.max(0,Math.min(1,progress));const smooth=x=>x*x*(3-2*x);const lift=smooth(Math.min(1,t*2));const across=smooth(Math.max(0,t*2-1));return {x:start.x+(end.x-start.x)*across,y:start.y+(end.y-start.y)*lift,z:start.z+(end.z-start.z)*across};}
