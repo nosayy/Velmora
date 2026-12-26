@@ -39,7 +39,7 @@ export function findStep(world,R,body,p,direction){
  return target;
 }
 
-export function shouldAutoMantle(position,target,grounded,verticalSpeed,intent){if(!target||intent<.65)return false;const rise=target.y-position.y;return grounded?rise>.25&&rise<=.75:verticalSpeed<=1&&rise>.12&&rise<=1.35;}
+export function shouldAutoMantle(position,target,grounded,verticalSpeed,intent){if(!target||intent<.65)return false;const rise=target.y-position.y;return grounded?rise>.25&&rise<=.75:verticalSpeed<=1&&rise>.12&&rise<=1.25;}
 
 export function shimmyTarget(world,R,body,position,forward,axis,dt){const len=Math.hypot(forward.x,forward.z);if(len<.1||Math.abs(axis)<.2)return null;const dx=forward.x/len,dz=forward.z/len;const p={x:position.x-dz*axis*dt,y:position.y,z:position.z+dx*axis*dt};const target=findLedge(world,R,body,p,{x:dx,z:dz});if(!target)return null;const blocked=world.intersectionWithShape(p,{x:0,y:0,z:0,w:1},new R.Capsule(.55,.35),undefined,undefined,undefined,body);return blocked?null:{position:p,target};}
 
