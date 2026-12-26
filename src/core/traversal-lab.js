@@ -15,4 +15,11 @@ export function buildTraversalLab(THREE,R,world,scene){
  for(let i=0;i<8;i++)block(-5+i*.65,32,.65,.08+(i%3)*.07,1.5);
  label(-3,32,'T22 | PREJDI NEROVNOSTI');
  label(-30,34,'T21 | ZÍĎ DOLU SVAHOM');
+ label(-5,7,'T31–32 | VYLEZ NA REBRÍK');
+ label(15,0,'T44 | PLÁVAJ A POTÁPAJ SA');
+ label(-20,-15,'R01–05 | AKTIVUJ REZONANCIU');
+ label(-20,-10,'F01–05 | POSTAV SA NA PLOŠINU');
+ label(3,5,'I01 | ZAŤAŽ TLAKOVÚ DOSKU');
+ label(-4,-6,'I02 | POUŽI PÁKU');
+ label(0,0,'ŠTART | POHYB A KAMERA');
 }
