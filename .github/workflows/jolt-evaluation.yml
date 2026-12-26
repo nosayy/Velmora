@@ -84,7 +84,7 @@ jobs:
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/floor.cjs" /tmp/velmora-jolt
       - name: Run native step boundary matrix
-        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'steps') }}
+        if: ${{ always() && (inputs.suite == 'all' || inputs.suite == 'steps') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/steps.cjs" /tmp/velmora-jolt
       - name: Run full locomotion scenarios
@@ -95,3 +95,7 @@ jobs:
         if: ${{ always() && github.event_name == 'workflow_dispatch' && (inputs.suite == 'all' || inputs.suite == 'dynamics') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/dynamics.cjs" /tmp/velmora-jolt
+      - name: Run oblique approach matrix
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'steps') }}
+        working-directory: /tmp/velmora-jolt
+        run: node "$GITHUB_WORKSPACE/experiments/jolt/oblique.cjs" /tmp/velmora-jolt
