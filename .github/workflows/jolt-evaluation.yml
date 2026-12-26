@@ -13,6 +13,7 @@ on:
       - 'src/core/smart-controls.js'
       - 'src/core/jolt-step-gate.js'
       - 'src/core/performance.js'
+      - 'src/core/character-visual.js'
       - 'src/jolt-lab-runtime.js'
       - 'src/jolt-lab.js'
       - 'src/jolt-lab.html'

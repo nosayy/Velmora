@@ -1,5 +1,5 @@
 # VELMORA — Game design and production baseline
-Date: 2026-12-26 | GDD 0.5 | Greybox 1, Jolt selected; mobile validation ongoing.
+Date: 2026-12-26 | GDD 0.5 | Greybox 1 movement accepted for prototype progression; character stage started.
 
 ## Approved by project owner
 - Android-first landscape realistic third-person 3D adventure; PC/web support; Google Play release goal. Original IP, working title VELMORA (trademark availability not verified).
@@ -45,3 +45,6 @@ Android landscape: left joystick, drag camera, one or two context-sensitive acti
 Maintain this baseline, decision log, architecture, asset license register, test matrix, changelog and known issues. Distinguish approved decisions, proposals and measured results. Never claim tests, commits or deployment without verification. No gameplay code added by this documentation commit.
 
 Mandatory execution workflow and approved roadmap: [AGENTS.md](../AGENTS.md).
+
+## Character/animation prototype (116)
+Owner confirmed on 2026-12-26 that concurrent movement and jump now works in 115 and authorized continuing. Together with the preceding 114 report, this closes the Greybox 1 movement gate for prototype progression (not production QA; FPS and individual detailed device cases were not reported). Simulation remains authoritative: animated presentation follows fixed-step measured displacement and accepted collider state. Prototype uses procedural joint coordinates with one instanced mesh, separate from collision. Future production pipeline: original skinned GLB with separate animation clips, blended by state and speed, foot/hand contact alignment; no final character identity, design, or asset approved here. See [character animation architecture](CHARACTER-ANIMATION.md).

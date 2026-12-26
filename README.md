@@ -17,3 +17,6 @@ Jolt Physics 1.1.2 is the sole active physics engine. The root opens the Greybox
 [Production baseline](docs/GDD-PRODUCTION-BASELINE.md) | [Device test](docs/DEVICE-TEST.md)
 
 [Mandatory development workflow and roadmap](AGENTS.md)
+
+## Iteration 116 — character prototype
+Owner confirmed on 2026-12-26 that concurrent movement and jump now works in 115 and authorized continuing. Together with the preceding 114 report, this closes the Greybox 1 movement gate for prototype progression (not production QA; FPS and individual detailed device cases were not reported). The lab now displays an articulated humanoid instead of the visible collision capsule; the underlying colliders and two contextual controls are unchanged. Visual states cover idle/walk/jog/run, jump/fall, crouch/crawl, climb/hang/path, swim/dive. This is a procedural test character, not the final protagonist or motion-captured animation. 57 Node results and 11 native suites passed locally before commit; visual/device acceptance pending.

@@ -1,0 +1,11 @@
+# VELMORA character presentation — iteration 116
+## Research and decisions
+- Three.js animation system supports independent clips, blending and joint tracks; production GLB/GLTFLoader will supply clips to AnimationMixer. https://threejs.org/manual/pages/animation-system.html and https://threejs.org/docs/pages/AnimationMixer.html
+- InstancedMesh reduces rendering submissions for repeated geometry with distinct transforms. https://threejs.org/docs/pages/InstancedMesh.html
+- Existing GDD references responsive animation prototyping (Naughty Dog GDC 2017) and Android profiling. Establish responsive movement before expensive character art; no copying reference game assets or designs.
+## Implemented
+CharacterMotion reads actual fixed-step displacement, ground/vertical velocity, accepted collision stance and active traversal/water. Speed-based idle/walk/jog/run, jump/fall, crouch idle/walk, prone/crawl, hang/ladder/path, swim/dive (15 states). Distance advances gait phase instead of held input; swim cycles use fixed time; ladder uses vertical displacement. Turning follows motion, crawl aligns with accepted native discrete axis. Render-only CharacterVisual groups original articulated joint/limb ellipsoids in a single instanced mesh, eased joint changes except collision stance category changes. Render root follows interpolated native centre; resets/lifecycle reset presentation. No new gameplay controls, no root motion and no physics tuning.
+## Limits and next block
+This is a neutral procedural greybox, not the final model, skeletal skin, motion capture or realistic animation. Limb placement approximates contact, the proxy can visually intersect geometry, especially in swim/climb; no IK or terrain foot lock. Draw call structure is one instanced mesh, not a measured FPS claim. Next: device visual check, original skinned humanoid GLB pipeline and clip contract, then foot contact, climb anchors and improved water posture; preserve Jolt authority. Production character identities/designs remain subject to owner approval.
+## Evidence
+57 Node results including suite container (18 runtime scenarios), 11 native regression suites locally. Tests cover actual motion state, stopped motion, crawl axis, stance envelope, finite instance matrices, Jolt movement and transitions. Physical GPU/browser/device validation pending.
