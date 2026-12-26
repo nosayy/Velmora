@@ -1,0 +1,6 @@
+export class Input {
+ constructor(root=document){this.keys=new Set();this.touch=new Map();window.addEventListener('keydown',e=>this.keys.add(e.code));window.addEventListener('keyup',e=>this.keys.delete(e.code));window.addEventListener('blur',()=>this.clear());document.addEventListener('visibilitychange',()=>this.clear());for(const b of root.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);this.touch.set(e.pointerId,b.dataset.key)});for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>this.touch.delete(e.pointerId));}}
+ clear(){this.keys.clear();this.touch.clear();}
+ has(k){return this.keys.has(k)||[...this.touch.values()].includes(k);}
+ movement(){const p=navigator.getGamepads?.()[0];const axis=i=>Math.abs(p?.axes[i]??0)>.18?p.axes[i]:0;let x=Number(this.has('KeyD')||this.has('ArrowRight'))-Number(this.has('KeyA')||this.has('ArrowLeft'))+axis(0);let z=Number(this.has('KeyS')||this.has('ArrowDown'))-Number(this.has('KeyW')||this.has('ArrowUp'))+axis(1);const l=Math.max(1,Math.hypot(x,z));return {x:x/l,z:z/l};}
+}
