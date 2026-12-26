@@ -11,7 +11,7 @@ npx --yes http-server dist -p 8080
 ```
 Open http://localhost:8080. Alternatively serve the extracted CI artifact with any static HTTP server. Do not open via file://.
 ## Controls
-WASD/arrows, Shift sprint, Space jump, drag camera; mobile joystick and action buttons; basic gamepad movement and jump.
+WASD, Shift sprint, Space jump, C crouch, drag camera; mobile joystick and action buttons.
 ## Status
-CI and web artifact confirmed at commit 16669c668e991b5609c56ec7061f2b583c3fb81d. Browser and Android runtime not yet verified. Default GitHub Pages branch deployment may omit generated vendor files; use the artifact until deployment configuration is validated.
+Jolt Physics 1.1.2 is the sole active physics engine. The root opens the Greybox 1 lab. Iteration 104 passed user mobile testing; crouch in 105 awaits validation.
 [Production baseline](docs/GDD-PRODUCTION-BASELINE.md) | [Device test](docs/DEVICE-TEST.md)
