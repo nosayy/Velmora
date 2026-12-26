@@ -74,8 +74,14 @@ jobs:
           J.destroy(b1);
           JS
       - name: Run flat floor motion matrix
+        if: always()
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/floor.cjs" /tmp/velmora-jolt
       - name: Run native step boundary matrix
+        if: always()
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/steps.cjs" /tmp/velmora-jolt
+      - name: Run full locomotion scenarios
+        if: always()
+        working-directory: /tmp/velmora-jolt
+        run: node "$GITHUB_WORKSPACE/experiments/jolt/locomotion.cjs" /tmp/velmora-jolt
