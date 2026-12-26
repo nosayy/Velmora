@@ -37,3 +37,5 @@ export function findStep(world,R,body,p,direction){
  if(world.intersectionWithShape(target,{x:0,y:0,z:0,w:1},new R.Capsule(.55,.35),undefined,undefined,undefined,body))return null;
  return target;
 }
+
+export function shouldAutoMantle(position,target,grounded,verticalSpeed,intent){if(!target||intent<.65)return false;const rise=target.y-position.y;return grounded?rise>.34&&rise<=.85:verticalSpeed<=1&&rise>.12&&rise<=1.35;}
