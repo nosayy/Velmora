@@ -1,5 +1,5 @@
 # VELMORA — Game design and production baseline
-Date: 2026-12-26 | GDD 0.4 | Preproduction, no engine validated yet.
+Date: 2026-12-26 | GDD 0.5 | Greybox 1, Jolt selected; mobile validation ongoing.
 
 ## Approved by project owner
 - Android-first landscape realistic third-person 3D adventure; PC/web support; Google Play release goal. Original IP, working title VELMORA (trademark availability not verified).
@@ -23,14 +23,14 @@ Resource-based economy, crafting and camps, no grind or lootboxes proposed. Thre
 - Naughty Dog Uncharted postmortem: simplify overcomplicated AI/animation; iterate greybox before expensive art. https://www.gamedeveloper.com/design/postmortem-naughty-dog-s-i-uncharted-drake-s-fortune-i-
 - Naughty Dog GDC 2017: animation prototypes, blending, responsive control over pure simulation. https://www.naughtydog.com/blog/naughty_dog_gdc_2017
 - Android: profile CPU/GPU per scene and sustained thermal behavior. https://developer.android.com/games/optimize/gameperformance and https://developer.android.com/games/optimize/adpf
-- Candidate stack: vanilla ES modules, Three.js WebGL2, Rapier WASM, GLB/glTF, KTX2, Web Audio, IndexedDB, Capacitor Android shell, GitHub Pages development builds. Pin dependencies locally; no CDN runtime dependency. WebView performance and packaging are unverified; retain platform abstraction and reconsider if prototype fails.
-- Rapier character controller is a starting point, not complete parkour: https://rapier.rs/docs/user_guides/javascript/character_controller/
+- Active stack: vanilla ES modules, Three.js 0.180.0 WebGL2, Jolt Physics 1.1.2 WASM, GLB/glTF, KTX2, Web Audio, IndexedDB, Capacitor Android shell, GitHub Pages development builds. Pin dependencies locally; no CDN runtime dependency. WebView performance and packaging are unverified; retain platform abstraction and reconsider if prototype fails.
+- Jolt CharacterVirtual is the active controller: https://jrouwe.github.io/JoltPhysics/class_character_virtual.html
 - KTX2 GPU compression: https://threejs.org/docs/pages/KTX2Loader.html
 - Play Asset Delivery for assets only, native integration to validate: https://developer.android.com/guide/playcore/asset-delivery
 - New personal Play accounts: 12 opted-in testers continuously 14 days before applying for production access; recheck at release. https://support.google.com/googleplay/android-developer/answer/14151465
 
 ## Production gates
-1. Technical spike: real Android APK, offline launch, touch/gamepad/keyboard, WebGL2/WASM, save/reload, lifecycle, context loss and sustained profiling.
+1. Technical spike: web-based Android testing, touch/gamepad/keyboard, WebGL2/WASM, save/reload, lifecycle, context loss and sustained profiling. Owner defers APK packaging until final version; native packaging risk remains unverified.
 2. Greybox: movement, camera collision, climbing, swimming, physical interaction, checkpoints. Fixed-step simulation with bounded catch-up and interpolated rendering.
 3. Vertical slice: 15–30 minutes representative jungle/temple gameplay, final-quality sample character, puzzle, combat/stealth encounter, audio and both language pipeline samples. Measure actual content cost and performance before approving full scope.
 4. Asset pipeline: source files separate from optimized runtime assets; licenses/provenance, LODs, collision meshes, compression, automated validation. No unlicensed models/audio/voices.
@@ -40,3 +40,5 @@ Resource-based economy, crafting and camps, no grind or lootboxes proposed. Thre
 
 ## Documentation rules
 Maintain this baseline, decision log, architecture, asset license register, test matrix, changelog and known issues. Distinguish approved decisions, proposals and measured results. Never claim tests, commits or deployment without verification. No gameplay code added by this documentation commit.
+
+Mandatory execution workflow and approved roadmap: [AGENTS.md](../AGENTS.md).
