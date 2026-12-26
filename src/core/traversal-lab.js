@@ -9,8 +9,8 @@ export function buildTraversalLab(THREE,R,world,scene){
  // Dedicated measured clearance, ladder and landing fixtures.
  block(-18,10,.5,1.25,1.5);label(-18,10,'T15 | Narrow top');
  block(-23,10,2,.75,2);block(-23,10,2,.25,2,2.1);label(-23,10,'T16 | Low ceiling');
- block(-30,25,2,1.8,2);block(-26.5,25,2,1.8,2);label(-30,25,'T23–30 | Ledges');
- block(-17,25,2,.4,2);block(-13,25,2,.4,2);label(-17,25,'T33–36 | Jump gap 2 m');
+ block(-34,10,2,1.8,2);block(-30.5,10,2,1.8,2);label(-34,10,'T23–30 | Ledges');
+ block(-17,5,2,.4,2);block(-13,5,2,.4,2);label(-17,5,'T33–36 | Jump gap 2 m');
  block(-8,28,2,2.5,.4);label(-8,28,'T37 | Wall');
  for(let i=0;i<8;i++)block(-5+i*.65,32,.65,.08+(i%3)*.07,1.5);
  label(-3,32,'T22 | Uneven ground');
