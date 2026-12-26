@@ -63,3 +63,6 @@ Commit 5bf2109 passed all four observed push workflows (Pages, Jolt, Foundation,
 
 ### Block 120C checkpoint
 120B Foundation and Web prototype passed; Pages cancelled. 120C e32d20a adds bounded render-only ladder foot correction on the authored .22 m + n*.28 m rung grid, alternating by phase, preserving .435/.435 m leg lengths. No persistent rung anchor yet. Regression b32a430 checks both planted legs and unchanged swing feet; Foundation and Web prototype passed, Pages in progress at observation. Jolt evaluation passed on e32d20a. Next: verify Pages, inspect visual contact and improve phase continuity/foot anchoring; then water presentation. Iteration stays 119 pending coherent acceptance and device validation.
+
+### Block 120D checkpoint
+b61029f retains each planted ladder foot's rung while within authored correction and physical limb reach limits; clears on swing, invalid target, site change or traversal exit. Foundation and Web prototype passed on implementation. Regression 8bcc6f1 checks world-height stability across .04 m root movement and clearing on swim; Foundation, Web prototype and Pages still running at observation. Visual device feedback/video requested from owner; no visual acceptance claimed. Next verify regression, address observed animation issues before further ladder polish, then water presentation. Iteration remains 119.
