@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {approachVelocity as a} from '../src/core/movement.js';test('bounded acceleration',()=>assert.deepEqual(a({x:0,z:0},{x:4,z:0},12,1/60),{x:.2,z:0}));test('no overshoot',()=>assert.deepEqual(a({x:1,z:0},{x:0,z:0},12,1),{x:0,z:0}));
