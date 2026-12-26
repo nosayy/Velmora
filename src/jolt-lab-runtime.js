@@ -1,12 +1,12 @@
-import {changeStance,createCrawlPoses,crawlHeading} from './core/jolt-stance.js?v=114';
-import {blocksAutoStep} from './core/jolt-step-gate.js?v=114';
-import {movementActions,actionRequest} from './core/smart-controls.js?v=114';
-import {AutoStance} from './core/auto-stance.js?v=114';
-import {Traversal,moveTraversal} from './core/traversal.js?v=114';
-import {LAB_POOL,poolGeometry,SwimController} from './core/swimming.js?v=114';
-import {OrbitCamera,JoltCameraProbe,RenderTrack,PointerOwner} from './core/camera.js?v=114';
+import {changeStance,createCrawlPoses,crawlHeading} from './core/jolt-stance.js?v=115';
+import {blocksAutoStep} from './core/jolt-step-gate.js?v=115';
+import {movementActions,actionRequest,bindActionPointer} from './core/smart-controls.js?v=115';
+import {AutoStance} from './core/auto-stance.js?v=115';
+import {Traversal,moveTraversal} from './core/traversal.js?v=115';
+import {LAB_POOL,poolGeometry,SwimController} from './core/swimming.js?v=115';
+import {OrbitCamera,JoltCameraProbe,RenderTrack,PointerOwner} from './core/camera.js?v=115';
 import {FixedClock} from './core/clock.js';
-import {FrameMetrics,formatMetrics} from './core/performance.js?v=114';
+import {FrameMetrics,formatMetrics} from './core/performance.js?v=115';
 export function startLab({T,J,document=globalThis.document,window=globalThis.window,createRenderer=T=>new T.WebGLRenderer({antialias:true})}){
 const hud=document.querySelector('#hud');
 const settings=new J.JoltSettings(),pair=new J.ObjectLayerPairFilterTable(2),broad=new J.BroadPhaseLayerInterfaceTable(2,2);
@@ -45,13 +45,13 @@ function toggleCrouch(){wantPose=wantPose===1?0:1;}
 function toggleCrawl(){wantPose=wantPose===2?1:2;}
 const player=new T.Mesh(new T.CapsuleGeometry(.35,1.1,6,12),new T.MeshStandardMaterial({color:0xe9c69b}));scene.add(player);const standGeo=player.geometry,crouchGeo=new T.CapsuleGeometry(.35,.5,6,12);const crawlGeo=new T.CapsuleGeometry(.30,1.1,6,12);crawlGeo.rotateZ(-Math.PI/2);const primaryButton=document.querySelector('#primary'),secondaryButton=document.querySelector('#secondary');
 function executeAction(command){if(paused())return;if(command==='dive'||command==='surface')swim.request(command);else if(command==='traverse'||command==='release')traversal.request(command);else if(command==='jump')jump=true;else if(command==='stand')wantPose=0;else if(command==='crouch')wantPose=1;else if(command==='crawl')wantPose=2;}
-function bindAction(button,slot){let latched=null;const current=()=>actionRequest(mode(),slot,autoLocked,swim.context??traversal.context);button.onpointerdown=()=>{latched=current();};button.onpointercancel=()=>{latched=null;};button.onclick=e=>{const command=current();if(e.detail===0||latched===command)executeAction(command);latched=null;};}bindAction(primaryButton,'primary');bindAction(secondaryButton,'secondary');
+const actionBindings=[[primaryButton,'primary'],[secondaryButton,'secondary']].map(([button,slot])=>bindActionPointer(button,()=>actionRequest(mode(),slot,autoLocked,swim.context??traversal.context),executeAction,()=>!paused()));
 let shownMode=-1;function renderActions(){const current=mode(),state=current+':'+autoLocked+':'+(swim.context??traversal.context);if(state===shownMode)return;shownMode=state;const actions=movementActions(current,autoLocked,(swim.context??traversal.context));primaryButton.hidden=!actions.primary;primaryButton.textContent=actions.primary?.label??'';secondaryButton.hidden=!actions.secondary;secondaryButton.textContent=actions.secondary?.label??'';}
 const keys=new Set();let sx=0,sy=0,jump=false,vx=0,vz=0;window.addEventListener('keydown',e=>{if(paused())return;keys.add(e.code);if(e.code==='KeyC'&&!e.repeat)toggleCrouch();if(e.code==='KeyP'&&!e.repeat)toggleCrawl();if(e.code==='Space'&&!e.repeat){e.preventDefault();executeAction(actionRequest(mode(),'primary',autoLocked,(swim.context??traversal.context)));}if(e.code==='KeyR'&&!e.repeat)resetLab();});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);
 const stick=document.querySelector('#stick'),knob=document.querySelector('#knob'),movePointer=new PointerOwner(),cameraPointer=new PointerOwner(),canvas=renderer.domElement;
 function move(e){const r=stick.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45,d=Math.max(1,Math.hypot(x,y));sx=x/d;sy=y/d;knob.style.transform='translate('+sx*40+'px,'+sy*40+'px)';}
 function stopMove(){sx=sy=0;knob.style.transform='';}
-function clearInput(){keys.clear();for(const [owner,el] of [[movePointer,stick],[cameraPointer,canvas]]){const id=owner.id;owner.clear();if(id!==null&&el.hasPointerCapture(id))el.releasePointerCapture(id);}stopMove();jump=false;}
+function clearInput(){keys.clear();for(const clear of actionBindings)clear();for(const [owner,el] of [[movePointer,stick],[cameraPointer,canvas]]){const id=owner.id;owner.clear();if(id!==null&&el.hasPointerCapture(id))el.releasePointerCapture(id);}stopMove();jump=false;}
 stick.onpointerdown=e=>{if(!paused()&&movePointer.begin(e.pointerId)){stick.setPointerCapture(e.pointerId);move(e);}};
 stick.onpointermove=e=>{if(movePointer.owns(e.pointerId))move(e);};
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(movePointer.end(e.pointerId))stopMove();};
@@ -65,10 +65,11 @@ const telemetry=new FrameMetrics(),diagnostics=document.querySelector('#diagnost
 function paused(){return document.hidden||glLost;}
 function resetTiming(){clearInput();clock.reset();track.reset(capturePose());telemetry.reset();lastFrame=null;lastHud=-Infinity;}
 function updatePause(){resetTiming();pausedReason=glLost?'WebGL kontext pozastavený – čakám na obnovu':document.hidden?'Pozastavené':'';
- if(pausedReason){hud.textContent='VELMORA | 114 | '+pausedReason;if(diagnostics)diagnostics.textContent=pausedReason;}}
+ if(pausedReason){hud.textContent='VELMORA | 115 | '+pausedReason;if(diagnostics)diagnostics.textContent=pausedReason;}}
 document.addEventListener('visibilitychange',updatePause);
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();glLost=true;updatePause();});
 canvas.addEventListener('webglcontextrestored',()=>{glLost=false;updatePause();});
-function frame(now){if(paused()){window.requestAnimationFrame(frame);return;}const dt=lastFrame===null?0:Math.min((now-lastFrame)/1000,.1);lastFrame=now;let steps=0;const alpha=clock.tick(now,step=>{steps++;tick(step);const sample=capturePose();if(sample.y< -8)resetLab();else track.record(sample);});const p=track.sample(alpha);player.position.set(p.x,p.y,p.z);player.geometry=mode()===2?crawlGeo:mode()===1?crouchGeo:standGeo;player.rotation.y=mode()===2?-poses[pose].heading:0;renderActions();for(const {id,m} of dynamic){const p=bi.GetPosition(id),r=bi.GetRotation(id);m.position.set(p.GetX(),p.GetY(),p.GetZ());m.quaternion.set(r.GetX(),r.GetY(),r.GetZ(),r.GetW());}const focus={x:p.x,y:p.y+(mode()===2?0:mode()===1?.06:.12),z:p.z};const view=orbit.solve(focus,dt,probe);camera.position.set(view.x,view.y,view.z);camera.lookAt(view.aim.x,view.aim.y,view.aim.z);player.visible=!view.hidePlayer;viewDistance=view.distance;renderer.render(scene,camera);telemetry.record(now,steps,renderer.info?.render);if(now-lastHud>=500){lastHud=now;const m=telemetry.summary();hud.textContent='VELMORA | Greybox 1 / 114 | Jolt EXP | '+(m.fps??'–')+' FPS | '+Math.hypot(vx,vz).toFixed(1)+' m/s | '+(['STAND','CROUCH','CRAWL'][mode()])+(swim.active?' | '+(swim.diving?'DIVE':'SWIM')+' | O₂ '+Math.ceil(swim.oxygen)+' s':'')+(autoLocked?' | AUTO':'')+(traversal.active?' | '+traversal.active.kind.toUpperCase():'');if(diagnostics)diagnostics.textContent=formatMetrics(m,renderer.getPixelRatio(),viewDistance);}window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)});
+function frame(now){if(paused()){window.requestAnimationFrame(frame);return;}const dt=lastFrame===null?0:Math.min((now-lastFrame)/1000,.1);lastFrame=now;let steps=0;const alpha=clock.tick(now,step=>{steps++;tick(step);const sample=capturePose();if(sample.y< -8)resetLab();else track.record(sample);});const p=track.sample(alpha);player.position.set(p.x,p.y,p.z);player.geometry=mode()===2?crawlGeo:mode()===1?crouchGeo:standGeo;player.rotation.y=mode()===2?-poses[pose].heading:0;renderActions();for(const {id,m} of dynamic){const p=bi.GetPosition(id),r=bi.GetRotation(id);m.position.set(p.GetX(),p.GetY(),p.GetZ());m.quaternion.set(r.GetX(),r.GetY(),r.GetZ(),r.GetW());}const focus={x:p.x,y:p.y+(mode()===2?0:mode()===1?.06:.12),z:p.z};const view=orbit.solve(focus,dt,probe);camera.position.set(view.x,view.y,view.z);camera.lookAt(view.aim.x,view.aim.y,view.aim.z);player.visible=!view.hidePlayer;viewDistance=view.distance;renderer.render(scene,camera);telemetry.record(now,steps,renderer.info?.render);if(now-lastHud>=500){lastHud=now;const m=telemetry.summary();hud.textContent='VELMORA | Greybox 1 / 115 | Jolt EXP | '+(m.fps??'–')+' FPS | '+Math.hypot(vx,vz).toFixed(1)+' m/s | '+(['STAND','CROUCH','CRAWL'][mode()])+(swim.active?' | '+(swim.diving?'DIVE':'SWIM')+' | O₂ '+Math.ceil(swim.oxygen)+' s':'')+(autoLocked?' | AUTO':'')+(traversal.active?' | '+traversal.active.kind.toUpperCase():'');if(diagnostics)diagnostics.textContent=formatMetrics(m,renderer.getPixelRatio(),viewDistance);}window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)});
 return Object.freeze({snapshot:()=>({...capturePose(),mode:mode(),autoLocked,swimming:swim.context,traversal:traversal.context,oxygen:swim.oxygen,yaw:orbit.yaw,pitch:orbit.pitch,viewDistance,paused:paused(),metrics:telemetry.summary()}),reset:resetLab});
 }
+
