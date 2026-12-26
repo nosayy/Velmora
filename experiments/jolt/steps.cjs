@@ -4,7 +4,7 @@ const {createRequire}=require('node:module');
 const req=createRequire(process.argv[2]+'/package.json');
 const J=await (await import(require('node:url').pathToFileURL(req.resolve('jolt-physics/wasm-compat')).href)).default();
 let failed=0;
-for(const extent of [30])for(const angle of [0,45,90])for(const speed of [1.6,3.2,4.5,5.335])for(const height of [.18,.25,.26]){
+for(const extent of [30])for(const angle of [0,45,90])for(const speed of [1.6,3.2,4.5,5.335])for(const height of [.18,.25,.26,.35,.5]){
 const settings=new J.JoltSettings(),pair=new J.ObjectLayerPairFilterTable(2),broad=new J.BroadPhaseLayerInterfaceTable(2,2);
 pair.EnableCollision(0,1);pair.EnableCollision(1,1);
 const b0=new J.BroadPhaseLayer(0),b1=new J.BroadPhaseLayer(1);
@@ -25,7 +25,7 @@ for(let i=0;i<120;i++)tick(0);
 let min=c.GetPosition().GetY(),max=min;
 for(let i=0;i<240;i++){tick(speed);const y=c.GetPosition().GetY();min=Math.min(min,y);max=Math.max(max,y);}
 const pos=c.GetPosition(),distance=pos.GetX()*Math.cos(a)+pos.GetZ()*Math.sin(a);
-const detail={extent,angle,speed,height,min,max,distance};console.log(JSON.stringify(detail));try{assert.ok(min>=.89&&(height<=.25?max>.9+height-.04&&distance>3:max<.96&&distance<1.3),JSON.stringify(detail));}catch(e){failed++;console.error(e.message);}
+const detail={extent,angle,speed,height,min,max,distance,configuredStep:u.mWalkStairsStepUp.GetY()};console.log(JSON.stringify(detail));try{assert.ok(min>=.89&&(height<=.25?max>.9+height-.04&&distance>3:max<.96&&distance<1.3),JSON.stringify(detail));}catch(e){failed++;console.error(e.message);}
 J.destroy(c);J.destroy(cs);for(const x of [bp,ol,bf,sf,u,g,p,bs,half,fp,q])J.destroy(x);bi.RemoveBody(oid);bi.DestroyBody(oid);for(const x of [obs,oh,op,oq,up])J.destroy(x);bi.RemoveBody(id);bi.DestroyBody(id);J.destroy(settings);J.destroy(world);J.destroy(b0);J.destroy(b1);
 }
 assert.equal(failed,0);
