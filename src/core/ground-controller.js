@@ -1,0 +1,14 @@
+import {traversalStandard as S} from './traversal-lab.js';
+export function createGroundController(world){
+ const c=world.createCharacterController(.02);
+ c.enableAutostep(S.step,S.tread,false);
+ c.setMaxSlopeClimbAngle(S.slope*Math.PI/180);
+ c.setMinSlopeSlideAngle(S.slope*Math.PI/180);
+ c.enableSnapToGround(.15);
+ return c;
+}
+export function groundMovement(controller,collider,desired,filter){
+ controller.computeColliderMovement(collider,desired,undefined,undefined,filter);
+ const m=controller.computedMovement();
+ return {x:m.x,y:m.y,z:m.z,grounded:controller.computedGrounded()};
+}
