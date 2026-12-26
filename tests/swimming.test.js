@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {LAB_POOL,poolGeometry,SwimController} from '../src/core/swimming.js';
+import {actionRequest,movementActions} from '../src/core/smart-controls.js';
+const p={x:0,y:-.8,z:15,halfHeight:.9,dx:0,dz:0},dt=1/60;
+test('water gate ignores dry land, jump above water and shallow feet',()=>{for(const pos of [{...p,z:8},{...p,y:1.2},{...p,y:.1}]){const s=new SwimController();assert.equal(s.tick(pos,dt),null);}});
+test('automatic water entry, dive and rise requests, with no land actions',()=>{const s=new SwimController();s.tick(p,dt);assert.equal(s.context,'swim');s.request('dive');assert.ok(s.tick(p,dt).y<0);assert.equal(s.context,'dive');s.request('surface');assert.ok(s.tick({...p,y:-2},dt).y>0);assert.equal(s.context,'swim');});
+test('idle near shore does not force ascent from dive; shore intent does',()=>{const s=new SwimController();s.tick(p,dt);s.request('dive');s.tick({...p,z:18.8,y:-1.9},dt);assert.equal(s.context,'dive');s.tick({...p,z:18.8,y:-1.9,dz:1},dt);assert.equal(s.context,'swim');});
+test('edge exit requires actual foot height; release hysteresis',()=>{const s=new SwimController();s.tick(p,dt);assert.ok(s.tick({...p,z:19.2,y:-1.8},dt));assert.equal(s.tick({...p,z:19.2,y:.6},dt),null);assert.equal(s.tick({...p,z:19.2,y:.6},dt),null);});
+test('oxygen countdown, emergency rise and reset',()=>{const s=new SwimController();s.tick(p,dt);s.request('dive');s.tick({...p,y:-2},dt);s.oxygen=.01;s.tick({...p,y:-2},dt);assert.equal(s.context,'swim');s.reset();assert.equal(s.oxygen,45);assert.equal(s.context,null);});
+test('pool has actual ramp and cutout instead of an invisible flat floor',()=>{const b=poolGeometry();assert.ok(b.some(x=>x.angle<0));assert.ok(!b.some(x=>x.y===-.1&&Math.abs(x.x-LAB_POOL.x)<x.hx&&Math.abs(x.z-LAB_POOL.z)<x.hz));});
+test('swim and dive use existing primary slot for all stances',()=>{for(let m=0;m<3;m++){assert.equal(actionRequest(m,'primary',false,'swim'),'dive');assert.equal(actionRequest(m,'primary',false,'dive'),'surface');assert.equal(actionRequest(m,'secondary',false,'swim'),null);assert.equal(actionRequest(m,'primary',true,'dive'),null);assert.equal(Object.values(movementActions(m,false,'swim')).filter(Boolean).length,1);}});
