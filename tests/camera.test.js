@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {OrbitCamera,RenderTrack,PointerOwner} from '../src/core/camera.js';
+const f={x:0,y:1,z:0};
+test('orbit pitch is clamped, yaw wraps and reset restores defaults',()=>{const r=new OrbitCamera();r.drag(100000,100000);assert.ok(Math.abs(r.yaw)<2*Math.PI);assert.equal(r.pitch,1.05);r.drag(0,-100000);assert.equal(r.pitch,-.18);r.reset();assert.equal(r.yaw,0);assert.equal(r.pitch,.45);});
+test('collision contraction is immediate, extension eases and stays below new limit',()=>{const r=new OrbitCamera();const near=r.solve(f,1/60,()=>.3);assert.ok(near.distance<1.665);const far=r.solve(f,1/60,()=>Infinity);assert.ok(far.distance>near.distance&&far.distance<5.55);const hit=r.solve(f,1/60,()=>.1);assert.ok(hit.distance<.555);});
+test('camera inside a narrow space hides player and retains valid look direction',()=>{const r=new OrbitCamera(),v=r.solve(f,1/60,()=>0);assert.equal(v.distance,0);assert.equal(v.hidePlayer,true);assert.ok(Math.hypot(v.x-v.aim.x,v.y-v.aim.y,v.z-v.aim.z)>.9);});
+test('extension is nearly frame-rate independent',()=>{const rig=n=>{const r=new OrbitCamera();r.solve(f,0,()=>.2);for(let i=0;i<n;i++)r.solve(f,1/n,()=>Infinity);return r.distance;};assert.ok(Math.abs(rig(30)-rig(120))<1e-8);});
+test('render track interpolates samples but not collider changes or reset',()=>{const t=new RenderTrack({x:0,y:1,z:0,pose:0});t.record({x:2,y:1,z:0,pose:0});assert.equal(t.sample(.5).x,1);t.record({x:2,y:.6,z:0,pose:1});assert.equal(t.sample(0).y,.6);t.reset({x:10,y:2,z:5,pose:0});assert.equal(t.sample(.5).x,10);});
+test('pointer ownership prevents other touches stealing or cancelling a gesture',()=>{const a=new PointerOwner(),b=new PointerOwner();assert.ok(a.begin(1)&&b.begin(2));assert.equal(a.begin(3),false);assert.equal(a.end(2),false);assert.ok(a.owns(1)&&b.owns(2));assert.ok(b.end(2));a.clear();assert.ok(a.begin(4));});

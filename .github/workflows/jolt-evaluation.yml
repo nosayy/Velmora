@@ -8,6 +8,7 @@ on:
       - 'src/core/auto-stance.js'
       - 'src/core/traversal.js'
       - 'src/core/swimming.js'
+      - 'src/core/camera.js'
       - 'src/core/movement-config.js'
       - 'src/core/smart-controls.js'
       - 'src/core/jolt-step-gate.js'
@@ -18,7 +19,7 @@ on:
       suite:
         description: Test suite (all for final regression)
         type: choice
-        options: [all, steps, dynamics, locomotion, floor, crouch, crawl, auto-stance, traversal, swimming]
+        options: [all, steps, dynamics, locomotion, floor, crouch, crawl, auto-stance, traversal, swimming, camera]
         default: all
 permissions:
   contents: read
@@ -129,3 +130,8 @@ jobs:
         if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'swimming') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/swimming.cjs" /tmp/velmora-jolt
+
+      - name: Run native third-person camera obstruction scenarios
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'camera') }}
+        working-directory: /tmp/velmora-jolt
+        run: node "$GITHUB_WORKSPACE/experiments/jolt/camera.cjs" /tmp/velmora-jolt
