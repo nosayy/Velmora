@@ -26,3 +26,6 @@ Keep the approved one joystick, camera drag and maximum two contextual gameplay 
 4. Proceed with vault/ledge and ladder/water systems only after stance integration passes native tests; retain current accepted height rules and mark all proposed mechanics pending validation.
 
 This research does not change version 109, physics, or approve final UX details beyond the owner's existing Smart Controls constraint.
+
+## Implementation record — iteration 110
+AutoStance selects one of the existing Jolt shapes, with grounded/intent/alignment tests, entry/exit hysteresis, axis heading lock and retry cooldown. Uses actual native SetShape with rollback rather than geometry metadata granting pass-through. 140 cm and 80 cm passages are authored in the existing lab. Manual stealth intent persists; P is a keyboard lab fallback; no new permanent gameplay slot. Local test results: 8 native scenarios including forward/reverse, retreat, manual crouch, Z-axis passage and false clearance data; 11 resolver/control unit tests; all eight native regression suites pass. Device acceptance remains pending. Official SetShape semantics: https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Physics/Character/CharacterVirtual.h . Next: designated vault/ledge and ladders, retaining current 25/26 cm step gate and contextual inputs.
