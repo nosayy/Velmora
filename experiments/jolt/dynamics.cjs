@@ -25,11 +25,11 @@ if(scenario==='narrow'||scenario==='wide'){const gap=scenario==='narrow'?.32:.5;
 if(scenario==='drop')box(0,.5,0,1,.5,2);
 const moving=scenario==='platform'?box(0,.5,0,2,.5,2,0,J.EMotionType_Kinematic):null;
 const prop=scenario==='dynamic'?box(2,.3,0,.3,.3,.3,0,J.EMotionType_Dynamic):null;
-const cs=new J.CharacterVirtualSettings();cs.mShape=new J.CapsuleShape(.55,.35);cs.mMaxSlopeAngle=Math.PI/4;
+const cs=new J.CharacterVirtualSettings();cs.mShape=new J.CapsuleShape(.55,.35);cs.mMaxSlopeAngle=Math.PI/4;cs.mMaxStrength=500;
 const p=new J.RVec3(0,1.5,0),c=new J.CharacterVirtual(cs,p,q,physics);
 const bp=new J.DefaultBroadPhaseLayerFilter(ovb,1),ol=new J.DefaultObjectLayerFilter(pair,1),bf=new J.BodyFilter(),sf=new J.ShapeFilter(),u=new J.ExtendedUpdateSettings(),g=new J.Vec3(0,-9.81,0);
 const a=angle*Math.PI/180;
-function tick(speed,jump=false){const old=c.GetLinearVelocity();const vy=c.GetGroundState()===J.EGroundState_OnGround?(jump?Math.sqrt(2*9.81*1.2):0):old.GetY();const v=new J.Vec3(speed*Math.cos(a),vy-9.81/60,speed*Math.sin(a));c.SetLinearVelocity(v);c.ExtendedUpdate(1/60,g,u,bp,ol,bf,sf,world.GetTempAllocator());world.Step(1/60,1);J.destroy(v);}
+function tick(speed,jump=false){const old=c.GetLinearVelocity();c.UpdateGroundVelocity();const grounded=c.GetGroundState()===J.EGroundState_OnGround,ground=c.GetGroundVelocity();const vy=grounded?ground.GetY()+(jump?Math.sqrt(2*9.81*1.2):0):old.GetY();const v=new J.Vec3(speed*Math.cos(a)+(grounded?ground.GetX():0),vy-9.81/60,speed*Math.sin(a)+(grounded?ground.GetZ():0));c.SetLinearVelocity(v);c.ExtendedUpdate(1/60,g,u,bp,ol,bf,sf,world.GetTempAllocator());world.Step(1/60,1);J.destroy(v);}
 for(let i=0;i<120;i++)tick(0);
 let min=c.GetPosition().GetY(),max=min;
 const base=min;let mid=0;for(let i=0;i<(scenario==='endurance'?3600:240);i++){if(moving){const target=new J.RVec3(i/120,.5,0);bi.MoveKinematic(moving,target,q,1/60);J.destroy(target);}if(i===120)mid=c.GetPosition().GetX();tick(scenario==='endurance'?(Math.floor(i/120)%2?-speed:speed):scenario==='stop'&&i>=120?0:scenario==='reverse'&&i>=120?-speed:scenario==='jump'||scenario==='ceiling'||scenario==='platform'?0:speed,(scenario==='jump'||scenario==='ceiling'||scenario==='runningJump')&&i===0);const y=c.GetPosition().GetY();min=Math.min(min,y);max=Math.max(max,y);}
