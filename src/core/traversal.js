@@ -38,4 +38,4 @@ export function findStep(world,R,body,p,direction){
  return target;
 }
 
-export function shouldAutoMantle(position,target,grounded,verticalSpeed,intent){if(!target||intent<.65)return false;const rise=target.y-position.y;return grounded?rise>.34&&rise<=.85:verticalSpeed<=1&&rise>.12&&rise<=1.35;}
+export function shouldAutoMantle(position,target,grounded,verticalSpeed,intent){if(!target||intent<.65)return false;const rise=target.y-position.y;return grounded?rise>.25&&rise<=.75:verticalSpeed<=1&&rise>.12&&rise<=1.35;}
