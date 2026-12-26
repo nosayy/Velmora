@@ -34,3 +34,12 @@ test('mantle contacts use entry face and release after crossing the edge',()=>{
  let q=characterJoints('path',0);c.apply(q,{x:0,y:.87,z:.9},m,.016,site);assert.ok(c.count>0);
  q=characterJoints('path',0);c.apply(q,{x:0,y:2.14,z:0},m,.016,site);assert.equal(c.count,0);
 });
+
+test('limb solver rejects non-finite target distance and segment lengths',()=>{
+ const a=[0,0,0],b=[0,-.4,-.1],c=[0,-.8,0];
+ for(const v of [NaN,Infinity,-Infinity]){
+  assert.equal(solveLimb(a,b,c,[v,0,0]),null);
+  assert.equal(solveLimb(a,b,c,c,[v,.4]),null);
+  assert.equal(solveLimb(a,b,c,c,[.4,v]),null);
+ }
+});
