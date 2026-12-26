@@ -73,3 +73,6 @@ jobs:
           J.destroy(b0);
           J.destroy(b1);
           JS
+      - name: Run flat floor motion matrix
+        working-directory: /tmp/velmora-jolt
+        run: node "$GITHUB_WORKSPACE/experiments/jolt/floor.cjs" /tmp/velmora-jolt
