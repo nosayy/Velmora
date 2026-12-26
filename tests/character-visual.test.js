@@ -17,12 +17,19 @@ test('crawl visual axis matches accepted native axis even when direction changes
  assert.equal(m.state,'crawl');assert.ok(Math.abs(Math.cos(m.yaw+a+Math.PI/2))>.999);
  m.step({...p,x:-.01*Math.cos(a),z:-.01*Math.sin(a)},1/60);assert.ok(Math.abs(Math.cos(m.yaw+a+Math.PI/2))>.999);}
 });
-test('all procedural states update finite instancing transforms; stance envelope and reset',()=>{
- const visual=createCharacterVisual(T),mesh=visual.root.children[0],matrix=new T.Matrix4(),bounds=new T.Box3(),part=new T.Box3();
- mesh.geometry.computeBoundingBox();const states=['idle','walk','jog','run','crouchIdle','crouchWalk','prone','crawl','jump','fall','ladder','hang','path','swim','dive'];
- for(const state of states){visual.reset();for(let i=0;i<24;i++){visual.update({x:1,y:2,z:3},{state,speed:1,yaw:.7,phase:i*Math.PI/12},1/60);bounds.makeEmpty();for(let j=0;j<mesh.count;j++){mesh.getMatrixAt(j,matrix);assert.ok(matrix.elements.every(Number.isFinite));bounds.union(part.copy(mesh.geometry.boundingBox).applyMatrix4(matrix));}
- if(state==='prone'||state==='crawl'){assert.ok(bounds.max.y<=.30&&bounds.min.y>=-.30,JSON.stringify(bounds));assert.ok(bounds.max.z<=.86&&bounds.min.z>=-.86);}
- if(state.startsWith('crouch'))assert.ok(bounds.max.y<=.60&&bounds.min.y>=-.60);
- assert.ok(visual.root.position.equals(new T.Vector3(1,2,3)));}}
+test('all procedural poses deform a real weighted skin with finite vertices and bounded low stances',()=>{
+ const visual=createCharacterVisual(T),mesh=visual.mesh,vertex=new T.Vector3(),bounds=new T.Box3();
+ assert.ok(mesh.isSkinnedMesh);assert.equal(mesh.skeleton.bones.length,15);
+ const weights=mesh.geometry.attributes.skinWeight,indices=mesh.geometry.attributes.skinIndex;
+ for(let i=0;i<weights.count;i++){assert.ok(Math.abs(weights.getX(i)+weights.getY(i)+weights.getZ(i)+weights.getW(i)-1)<1e-6);assert.ok(indices.getX(i)<15&&indices.getY(i)<15);}
+ const states=['idle','walk','jog','run','crouchIdle','crouchWalk','prone','crawl','jump','fall','ladder','hang','path','swim','dive'];
+ for(const state of states){visual.reset();for(let i=0;i<12;i++){
+  visual.update({x:1,y:2,z:3},{state,speed:1,yaw:.7,phase:i*Math.PI/6},1/60);
+  visual.root.updateMatrixWorld(true);mesh.skeleton.update();bounds.makeEmpty();
+  for(let j=0;j<mesh.geometry.attributes.position.count;j++){mesh.getVertexPosition(j,vertex);assert.ok([vertex.x,vertex.y,vertex.z].every(Number.isFinite));bounds.expandByPoint(vertex);}
+  if(state==='prone'||state==='crawl'){assert.ok(bounds.max.y<=.31&&bounds.min.y>=-.31,state+' '+JSON.stringify(bounds));assert.ok(bounds.max.z<=.90&&bounds.min.z>=-.90,state+' '+JSON.stringify(bounds));}
+  if(state.startsWith('crouch'))assert.ok(bounds.max.y<=.61&&bounds.min.y>=-.61,state+' '+JSON.stringify(bounds));
+  assert.ok(visual.root.position.equals(new T.Vector3(1,2,3)));
+ }}
  assert.equal(visual.root.children.length,1);assert.notDeepEqual(characterJoints('walk',0),characterJoints('walk',Math.PI/2));visual.dispose();
 });

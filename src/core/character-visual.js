@@ -1,3 +1,5 @@
+import {createCharacterRig} from './character-rig.js?v=117';
+import {CharacterContacts} from './character-contact.js?v=117';
 // Render-only articulated greybox. Jolt owns position, stance and all movement.
 // Local forward = -Z. Distances are in metres, no root motion.
 const TAU=2*Math.PI;
@@ -36,7 +38,7 @@ export class CharacterMotion {
   else if(state==='idle'||state==='crouchIdle'||state==='prone')this.phase=0;
   this.state=state;this.previous={...s};
  }
- snapshot(){return {state:this.state,speed:this.speed,yaw:this.yaw,phase:this.phase};}
+ snapshot(){return {state:this.state,speed:this.speed,yaw:this.yaw,phase:this.phase,grounded:this.previous.grounded};}
 }
 // Joint coordinates: pelvis, chest, head, shoulders/elbows/hands, hips/knees/feet.
 // Original procedural poses, not production mocap. Feet remain within the
@@ -71,29 +73,17 @@ export function characterJoints(state,phase,speed=0){
  }
  return q;
 }
-const segments=[['pelvis','chest',.18,0x42625a],['pelvis','hipL',.12,0x394550],['pelvis','hipR',.12,0x394550],...['L','R'].flatMap(s=>[
- ['shoulder'+s,'elbow'+s,.077,0x42625a],['elbow'+s,'hand'+s,.057,0xc3a17f],['hip'+s,'knee'+s,.09,0x394550],['knee'+s,'foot'+s,.067,0x394550]])];
-// A single instanced mesh, no per-frame mesh creation or GPU buffer allocation.
-export function createCharacterVisual(T){
- const root=new T.Group();root.name='GreyboxCharacter';
- const geometry=new T.SphereGeometry(1,10,8),material=new T.MeshStandardMaterial({roughness:.85});
- const mesh=new T.InstancedMesh(geometry,material,segments.length+5);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;root.add(mesh);
- const dummy=new T.Object3D(),direction=new T.Vector3(),start=new T.Vector3(),end=new T.Vector3(),up=new T.Vector3(0,1,0);
- const colors=[...segments.map(s=>s[3]),0xc3a17f,0x242c32,0x242c32,0xc3a17f,0xc3a17f];colors.forEach((c,i)=>mesh.setColorAt(i,new T.Color(c)));
+// One skinned mesh and hierarchical bones; current poses are still procedural.
+export function createCharacterVisual(T,probe=()=>null){
+ const rig=createCharacterRig(T,characterJoints('idle',0)),root=rig.root,contacts=new CharacterContacts(probe);
  let blended=null,lastState=null;
- function point(i,p,sx,sy,sz){dummy.position.fromArray(p);dummy.quaternion.identity();dummy.scale.set(sx,sy,sz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
- function update(p,m,dt){
+ function update(p,m,dt,site=null){
   root.position.set(p.x,p.y,p.z);root.rotation.y=m.yaw;
-  const q=characterJoints(m.state,m.phase,m.speed),prone=m.state==='crawl'||m.state==='prone',wasProne=lastState==='crawl'||lastState==='prone',crouch=m.state.startsWith('crouch'),wasCrouch=lastState?.startsWith('crouch')??false;
-  // Snap across collision stance categories; ease all other joint changes.
+  const q=contacts.apply(characterJoints(m.state,m.phase,m.speed),p,m,dt,site);
+  const prone=m.state==='crawl'||m.state==='prone',wasProne=lastState==='crawl'||lastState==='prone',crouch=m.state.startsWith('crouch'),wasCrouch=lastState?.startsWith('crouch')??false;
   if(!blended||prone!==wasProne||crouch!==wasCrouch)blended=q;
   else {const t=1-Math.exp(-22*clamp(dt,0,.1));for(const key in q)for(let i=0;i<3;i++)blended[key][i]+=(q[key][i]-blended[key][i])*t;}
-  lastState=m.state;
-  segments.forEach(([a,b,r],i)=>{start.fromArray(blended[a]);end.fromArray(blended[b]);direction.subVectors(end,start);dummy.position.copy(start).add(end).multiplyScalar(.5);const length=direction.length();dummy.quaternion.setFromUnitVectors(up,direction.normalize());dummy.scale.set(r,length/2+r*.45,r);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
-  let i=segments.length;point(i++,blended.head,.115,.145,.115);
-  for(const s of ['L','R'])point(i++,blended['foot'+s],.082,.065,.115);
-  for(const s of ['L','R'])point(i++,blended['hand'+s],.065,.065,.075);
-  mesh.instanceMatrix.needsUpdate=true;
+  lastState=m.state;rig.apply(blended);
  }
- return {root,update,reset(){blended=null;lastState=null;},dispose(){geometry.dispose();material.dispose();mesh.dispose();}};
+ return {root,mesh:rig.mesh,update,contactCount:()=>contacts.count,reset(){blended=null;lastState=null;contacts.reset();},dispose:rig.dispose};
 }

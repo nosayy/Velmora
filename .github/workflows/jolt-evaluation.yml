@@ -14,6 +14,8 @@ on:
       - 'src/core/jolt-step-gate.js'
       - 'src/core/performance.js'
       - 'src/core/character-visual.js'
+      - 'src/core/character-rig.js'
+      - 'src/core/character-contact.js'
       - 'src/jolt-lab-runtime.js'
       - 'src/jolt-lab.js'
       - 'src/jolt-lab.html'
