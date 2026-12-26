@@ -19,7 +19,7 @@ Owner approved 2026-12-26. Applies to every contributor and AI development sessi
 ## Smart Controls — binding design constraint
 - Android gameplay uses one movement joystick, camera drag and at most two context-sensitive action slots. Reuse these slots as context changes; never add a permanent dedicated button per mechanic. Start from the prior Smart Controls 1.0 decision (2026-12-26). Debug/reset belongs in a separate lab-only utility menu, never the gameplay controls.
 - Preserve automatic traversal where safe (stairs and low steps, contextual climbing, water transitions and checkpoints as their systems are completed); joystick deflection controls movement speed. No extra permanent sprint button. Do not mark planned automation implemented before tests.
-- Stance actions in iteration 109: standing = jump/crouch; crouched = stand/crawl; prone = rise to crouch (one action). Labels derive from the accepted collision stance, so blocked transitions cannot mislead the player. Future climbing, ladders, water and interactions must reuse these two slots, not expand the HUD.
+- Stance actions in iteration 110: standing = jump/crouch; manual crouch = stand; automatic passage = movement only; prone fallback = rise to crouch. No separate mobile crawl action. Keyboard P remains a lab fallback. Labels derive from the accepted collision stance, so blocked transitions cannot mislead the player. Future climbing, ladders, water and interactions must reuse these two slots, not expand the HUD.
 
 ## Roadmap
 1. Foundation engine (implemented; ongoing validation).
@@ -35,7 +35,7 @@ Owner approved 2026-12-26. Applies to every contributor and AI development sessi
 11. Google Play 1.0, target 2027, not a guaranteed date.
 
 ## Acceptance and reporting
-Record evidence in docs/test-results; maintain known issues and roadmap. Never equate commit count with progress. Iteration 108 passed all seven native Jolt regression suites and Pages deployment; stance mechanics still require owner acceptance on device. Iteration 109 restores contextual action slots; verify current CI and device status. Recheck live status before continuing.
+Record evidence in docs/test-results; maintain known issues and roadmap. Never equate commit count with progress. Iteration 108 passed all seven native Jolt regression suites and Pages deployment; stance mechanics still require owner acceptance on device. Iteration 109 restored contextual slots; 110 adds authored auto-stance volumes and native clearance checking with previous manual stance restoration. Local regression 8/8 suites, control/resolver 11/11. Recheck CI and owner device validation. Next block: designated vault/ledge and ladder traversal (without additional permanent buttons). Recheck live status before continuing.
 
 ## Adaptive block size
 If a large implementation block exceeds available capabilities, immediately reduce scope to the largest executable coherent block. Prefer a completed smaller implementation, fix or test over repeated planning-only reports. Do not increment implementation iterations for status checks alone.
