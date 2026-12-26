@@ -4,7 +4,7 @@ export function createGroundController(world){
  c.enableAutostep(S.step,S.tread,false);
  c.setMaxSlopeClimbAngle(S.slope*Math.PI/180);
  c.setMinSlopeSlideAngle(S.slope*Math.PI/180);
- c.enableSnapToGround(.15);
+ c.enableSnapToGround(S.step+.02);
  return c;
 }
 export function groundMovement(controller,collider,desired,filter){
