@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {normalize} from '../src/core/settings.js';test('invalid preferences',()=>assert.deepEqual(normalize({profile:'constructor',sensitivity:NaN}),{profile:'medium',sensitivity:1}));test('clamp sensitivity',()=>assert.equal(normalize({sensitivity:9}).sensitivity,2));
