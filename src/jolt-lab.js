@@ -2,7 +2,7 @@ import {FixedClock} from './core/clock.js';
 const hud=document.querySelector('#hud');
 try {
 const T=await import('../vendor/three/three.module.js').catch(()=>import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js'));
-const init=(await import('https://cdn.jsdelivr.net/npm/jolt-physics@1.1.2/dist/jolt-physics.wasm-compat.js')).default;
+const init=(await import('../vendor/jolt/jolt-physics.wasm-compat.js')).default;
 const J=await init(),settings=new J.JoltSettings(),pair=new J.ObjectLayerPairFilterTable(2),broad=new J.BroadPhaseLayerInterfaceTable(2,2);
 pair.EnableCollision(0,1);pair.EnableCollision(1,1);
 const b0=new J.BroadPhaseLayer(0),b1=new J.BroadPhaseLayer(1);broad.MapObjectToBroadPhaseLayer(0,b0);broad.MapObjectToBroadPhaseLayer(1,b1);
