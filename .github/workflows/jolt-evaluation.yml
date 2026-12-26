@@ -4,12 +4,13 @@ on:
     paths:
       - '.github/workflows/jolt-evaluation.yml'
       - 'experiments/jolt/**'
+      - 'src/core/jolt-stance.js'
   workflow_dispatch:
     inputs:
       suite:
         description: Test suite (all for final regression)
         type: choice
-        options: [all, steps, dynamics, locomotion, floor, crouch]
+        options: [all, steps, dynamics, locomotion, floor, crouch, crawl]
         default: all
 permissions:
   contents: read
@@ -103,3 +104,7 @@ jobs:
         if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'crouch') }}
         working-directory: /tmp/velmora-jolt
         run: node "$GITHUB_WORKSPACE/experiments/jolt/crouch.cjs" /tmp/velmora-jolt
+      - name: Run horizontal capsule crawl
+        if: ${{ always() && (github.event_name == 'push' || inputs.suite == 'all' || inputs.suite == 'crawl') }}
+        working-directory: /tmp/velmora-jolt
+        run: node "$GITHUB_WORKSPACE/experiments/jolt/crawl.cjs" /tmp/velmora-jolt
