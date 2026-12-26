@@ -60,15 +60,16 @@ export function characterJoints(state,phase,speed=undefined){
   }
  }else{
   const h=crouch?.60:.90,py=crouch?-.12:moving?-.015-.055*profile.run:.02,bob=moving?Math.abs(b)*.015*profile.weight:0,lean=crouch?-.20:moving?-.12*profile.run:0;
-  q.pelvis=[0,py+bob,.04];q.chest=[0,crouch?.23:py+.37+bob,lean];q.head=[0,crouch?.39:py+.68+bob,lean-.035];
+  const sway=moving?a*.018*profile.weight:0,twist=moving?a*.045*profile.weight:0;
+  q.pelvis=[sway,py+bob,.04];q.chest=[-sway*.45,crouch?.23:py+.37+bob,lean];q.head=[-sway*.2,crouch?.39:py+.68+bob,lean-.035];
   if(swim){q.pelvis=[0,-.13,.12];q.chest=[0,.39,-.08];q.head=[0,.72,-.12];if(state==='dive'){q.pelvis=[0,-.1,.24];q.chest=[0,.04,-.20];q.head=[0,-.02,-.48];}}
   if(climb){q.chest=[0,.40,-.12];q.head=[0,.69,-.12];}
   for(const [side,k] of [['L',-1],['R',1]]){
    const w=a*k,step=gaitFoot(phase,side,profile),amp=moving?(.09+.22*profile.run)*profile.weight:0,lift=moving?step.lift:0;
-   q['shoulder'+side]=[k*.205,q.chest[1],q.chest[2]];
+   q['shoulder'+side]=[q.chest[0]+k*.205,q.chest[1],q.chest[2]+k*twist];
    q['elbow'+side]=[k*.225,q.chest[1]-.26, q.chest[2]-(moving?step.z*.38:0)];
    q['hand'+side]=[k*.21,q.chest[1]-.51+(moving?profile.run*.12*Math.abs(w):0),q.chest[2]-(moving?step.z*.75:0)-.025];
-   q['hip'+side]=[k*.105,q.pelvis[1],q.pelvis[2]];
+   q['hip'+side]=[q.pelvis[0]+k*.105,q.pelvis[1],q.pelvis[2]-k*twist*.45];
    q['knee'+side]=[k*.11,crouch?-.32:-.38+lift,crouch?-.24:-.16+(moving?step.z*.4:0)];
    q['foot'+side]=[k*.12,-h+.065+lift,moving?step.z:.015];
    if(air){q['elbow'+side]=[k*.25,.23,-.16];q['hand'+side]=[k*.22,.28,-.35];q['knee'+side]=[k*.12,-.28,-.25];q['foot'+side]=[k*.12,-.64,.08];}
