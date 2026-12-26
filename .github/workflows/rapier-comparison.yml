@@ -1,0 +1,21 @@
+name: Rapier compatibility comparison
+on: [push, workflow_dispatch]
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ['@dimforge/rapier3d-compat@0.19.0', '@dimforge/rapier3d-compat@0.21.0', '@dimforge/rapier3d-simd-compat@0.21.0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - name: Install isolated candidate under existing import name
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: npm install --no-save --ignore-scripts "@dimforge/rapier3d-compat@npm:$ENGINE"
+      - run: npm ls @dimforge/rapier3d-compat
+      - run: npm test
