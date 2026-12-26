@@ -1,0 +1,23 @@
+import {FixedClock} from './core/clock.js';
+import {Input} from './core/input.js';
+const status=document.querySelector('#status');
+async function boot(){
+ const THREE=await import('three');
+ const {default:R}=await import('../vendor/rapier/rapier.mjs');
+ await R.init();
+ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));document.querySelector('#game').append(renderer.domElement);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb8b0);scene.fog=new THREE.Fog(0x9eb8b0,25,90);
+ const camera=new THREE.PerspectiveCamera(65,1,.1,120);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x536047,2));const sun=new THREE.DirectionalLight(0xffefd0,2);sun.position.set(8,15,5);scene.add(sun);
+ const world=new R.World({x:0,y:-9.81,z:0});world.timestep=1/60;
+ const ground=new THREE.Mesh(new THREE.BoxGeometry(80,1,80),new THREE.MeshStandardMaterial({color:0x536b42}));ground.position.y=-.5;scene.add(ground);world.createCollider(R.ColliderDesc.cuboid(40,.5,40).setTranslation(0,-.5,0));
+ const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(0,2,0).lockRotations());world.createCollider(R.ColliderDesc.capsule(.55,.35),body);
+ const player=new THREE.Mesh(new THREE.CapsuleGeometry(.35,1.1),new THREE.MeshStandardMaterial({color:0xb89c70}));scene.add(player);
+ for(let i=0;i<12;i++){const x=Math.sin(i*2.4)*12,z=Math.cos(i*2.4)*12;const m=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshStandardMaterial({color:0x777b69}));m.position.set(x,1,z);scene.add(m);world.createCollider(R.ColliderDesc.cuboid(1,1,1).setTranslation(x,1,z));}
+ const input=new Input(),clock=new FixedClock();let prev=new THREE.Vector3(0,2,0),curr=prev.clone(),frames=0,last=performance.now();
+ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}resize();window.addEventListener('resize',resize);
+ document.addEventListener('visibilitychange',()=>{clock.reset();input.clear();});
+ let lost=false;renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;status.textContent='Grafický kontext stratený';});renderer.domElement.addEventListener('webglcontextrestored',()=>{lost=false;clock.reset();});
+ renderer.setAnimationLoop(now=>{if(lost||document.hidden)return;const a=clock.tick(now,()=>{prev.copy(curr);const v=input.movement(),y=body.linvel().y;body.setLinvel({x:v.x*4,y,z:v.z*4},true);world.step();const p=body.translation();if(p.y< -10){body.setTranslation({x:0,y:2,z:0},true);body.setLinvel({x:0,y:0,z:0},true);}curr.copy(body.translation());});player.position.lerpVectors(prev,curr,a);camera.position.copy(player.position).add(new THREE.Vector3(0,3.2,6));camera.lookAt(player.position);renderer.render(scene,camera);frames++;if(now-last>=1000){status.textContent='VELMORA | Foundation\nFPS: '+Math.round(frames*1000/(now-last))+' | '+renderer.info.render.calls+' draw calls';frames=0;last=now;}});
+}
+boot().catch(e=>{status.textContent='Inicializácia zlyhala: '+e.message+'\nSpusti npm install a npm run vendor.';console.error(e);});
