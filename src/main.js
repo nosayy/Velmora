@@ -4,8 +4,10 @@ import {OrbitCamera} from './core/camera.js';
 import {Input} from './core/input.js';
 const status=document.querySelector('#status');
 async function boot(){
- const THREE=await import('three');
- const {default:R}=await import('../vendor/rapier/rapier.mjs');
+ let THREE,R;
+ try {THREE=await import('three');} catch(e){console.warn('Local Three.js unavailable; development CDN fallback',e);THREE=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');}
+ try {({default:R}=await import('../vendor/rapier/rapier.mjs'));} catch(e){console.warn('Local Rapier unavailable; development CDN fallback',e);({default:R}=await import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.0/rapier.mjs'));}
+
  await R.init();
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));document.querySelector('#game').append(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb8b0);scene.fog=new THREE.Fog(0x9eb8b0,25,90);
@@ -23,4 +25,4 @@ async function boot(){
  let lost=false;renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;status.textContent='Grafický kontext stratený';});renderer.domElement.addEventListener('webglcontextrestored',()=>{lost=false;clock.reset();});
  renderer.setAnimationLoop(now=>{if(lost||document.hidden)return;const a=clock.tick(now,()=>{prev.copy(curr);const raw=input.movement(),v=orbit.direction(raw.x,raw.z),y=body.linvel().y,speed=input.has('ShiftLeft')?6:4;const p0=body.translation();const groundHit=world.castRay(new R.Ray(p0,{x:0,y:-1,z:0}),.98,true,undefined,undefined,undefined,body);const jump=input.jump();body.setLinvel({x:v.x*speed,y:jump&&groundHit&&Math.abs(y)<.5?5.2:y,z:v.z*speed},true);world.step();const p=body.translation();if(p.y< -10){body.setTranslation({x:0,y:2,z:0},true);body.setLinvel({x:0,y:0,z:0},true);}curr.copy(body.translation());});player.position.lerpVectors(prev,curr,a);orbit.update(camera,player.position,world,R,body);renderer.render(scene,camera);frames++;if(now-last>=1000){status.textContent='VELMORA | Foundation\nFPS: '+Math.round(frames*1000/(now-last))+' | '+renderer.info.render.calls+' draw calls';frames=0;last=now;}});
 }
-boot().catch(e=>{status.textContent='Inicializácia zlyhala: '+e.message+'\nSpusti npm install a npm run vendor.';console.error(e);});
+boot().catch(e=>{status.textContent='Inicializácia zlyhala: '+e.message+'\nSkontroluj pripojenie a dostupnosť knižníc v nasadení.';console.error(e);});
