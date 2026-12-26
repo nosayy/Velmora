@@ -60,3 +60,6 @@ Commits 2213582 and ff5c457 guard non-finite limb solver inputs and add regressi
 
 ### Block 120B checkpoint
 Commit 5bf2109 passed all four observed push workflows (Pages, Jolt, Foundation, Web prototype). Commit 30a2975 extends the existing ladder/hang contact regression with fixed .28/.26 m arm segment checks. Foundation and Web prototype were in progress and Pages queued at observation; no passing result claimed yet. Next: verify 30a2975 CI, fix any failure, then inspect ladder foot contacts for block 120C. Iteration remains 119 until the coherent 120 implementation is accepted. Device appearance remains unverified.
+
+### Block 120C checkpoint
+120B Foundation and Web prototype passed; Pages cancelled. 120C e32d20a adds bounded render-only ladder foot correction on the authored .22 m + n*.28 m rung grid, alternating by phase, preserving .435/.435 m leg lengths. No persistent rung anchor yet. Regression b32a430 checks both planted legs and unchanged swing feet; Foundation and Web prototype passed, Pages in progress at observation. Jolt evaluation passed on e32d20a. Next: verify Pages, inspect visual contact and improve phase continuity/foot anchoring; then water presentation. Iteration stays 119 pending coherent acceptance and device validation.
