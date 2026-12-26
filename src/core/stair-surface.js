@@ -1,0 +1,4 @@
+// Classify a sampled floor profile, not the character's vertical velocity.
+// Samples are equally spaced along the intended horizontal direction.
+export function classifyStairProfile(heights){if(heights.length<5||heights.some(h=>!Number.isFinite(h)))return 'level';let flat=0,up=0,down=0;for(let i=1;i<heights.length;i++){const d=heights[i]-heights[i-1];if(Math.abs(d)<.015)flat++;else if(d>=.06&&d<=.25)up++;else if(d<=-.06&&d>=-.25)down++;else return 'level';}return flat>=2&&up>=2&&!down?'up':flat>=2&&down>=2&&!up?'down':'level';}
+export function probeStairProfile(R,world,body,p,direction){const n=Math.hypot(direction.x,direction.z);if(n<.01)return 'level';const heights=[];for(let i=0;i<9;i++){const d=i*.12;const origin={x:p.x+direction.x/n*d,y:p.y+1,z:p.z+direction.z/n*d};const hit=world.castRay(new R.Ray(origin,{x:0,y:-1,z:0}),3,true,undefined,undefined,undefined,body);heights.push(hit?origin.y-hit.timeOfImpact:NaN);}return classifyStairProfile(heights);}
