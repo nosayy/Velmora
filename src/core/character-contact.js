@@ -47,9 +47,10 @@ export function stabilizeGroundPose(q){
 }
 export class CharacterContacts {
  constructor(probe){this.probe=probe;this.reset();}
- reset(){this.offsets={L:0,R:0};this.anchors={L:null,R:null};this.count=0;this.locked=0;this.stance=null;}
+ reset(){this.offsets={L:0,R:0};this.anchors={L:null,R:null};this.count=0;this.locked=0;this.stance=null;this.ladderFeet={L:null,R:null};}
  apply(q,p,m,dt,site){
   this.count=0;this.locked=0;
+  if(m.state!=='ladder'||!site)this.ladderFeet.L=this.ladderFeet.R=null;
   if(groundStates.has(m.state)&&m.grounded!==false){
    const h=m.state.startsWith('crouch')?.6:.9;
    const crouch=m.state.startsWith('crouch');
@@ -85,14 +86,16 @@ export class CharacterContacts {
    // Ladder feet follow the authored rung grid, only during the planted half-cycle.
    if(site&&m.state==='ladder'){
     for(const [s,k] of [['L',-1],['R',1]]){
-     if(Math.sin(m.phase??0)*k>0)continue;
+     if(Math.sin(m.phase??0)*k>0){this.ladderFeet[s]=null;continue;}
      const foot=q['foot'+s],w=worldPoint(p,m.yaw,foot);
-     const rung=.22+Math.round((w[1]-.22)/.28)*.28;
-     if(rung<.22-1e-6||rung>=site.height)continue;
+     const key=site.id??`${site.x}:${site.z}:${site.height}`;
+     const anchor=this.ladderFeet[s];
+     const rung=anchor?.key===key?anchor.rung:.22+Math.round((w[1]-.22)/.28)*.28;
+     if(rung<.22-1e-6||rung>=site.height){this.ladderFeet[s]=null;continue;}
      const target=localPoint(p,m.yaw,[site.x+k*.12,rung+.035,site.z+(m.face??1)*(site.halfDepth+.13)]);
-     if(Math.hypot(...target.map((v,i)=>v-foot[i]))>.25)continue;
+     if(Math.hypot(...target.map((v,i)=>v-foot[i]))>.25||Math.hypot(...target.map((v,i)=>v-q['hip'+s][i]))>.8699){this.ladderFeet[s]=null;continue;}
      const solved=solveLimb(q['hip'+s],q['knee'+s],foot,target,LEG_LENGTHS);
-     if(solved){q['knee'+s]=solved.mid;q['foot'+s]=solved.end;}
+     if(solved){q['knee'+s]=solved.mid;q['foot'+s]=solved.end;this.ladderFeet[s]={key,rung};}
     }
    }
    if(site&&(m.state==='ladder'||m.state==='hang'||m.state==='path'&&site.kind!=='ladder')){
