@@ -18,6 +18,9 @@ Adrian Vale and Elena Cross; missing expedition, ancient Velmora civilization, M
 6. Všetky cesty; Srdce Velmory; Posledná expedícia; Meridian; Rozhodnutie; Ozveny.
 Resource-based economy, crafting and camps, no grind or lootboxes proposed. Three skill branches (movement, survival, tactics). Pending approval: ending logic, cinematic format, side quest format, fast travel, artifact rewards, animal behavior, expansions and release content scope.
 
+## Mobile input design (owner direction recovered from 2026-12-26 chat)
+Android landscape: left joystick, drag camera, one or two context-sensitive action slots. No permanent action button per new mechanic. Smart Controls 1.0 intended automatic stairs/low traversal and situational action reuse for ladders, water, objects and levers. These are design requirements, not a claim that every mechanic is currently implemented. Jolt lab 109 restores the two slots for stance/jump. Lab reset is separate from gameplay.
+
 ## Research and technical decisions
 - Crystal Dynamics Underworld postmortem: keep mechanics playable during preproduction; iterate art and level design together; avoid disruptive engine refactoring. https://www.gamedeveloper.com/business/postmortem-crystal-dynamics-i-tomb-raider-underworld-i-
 - Naughty Dog Uncharted postmortem: simplify overcomplicated AI/animation; iterate greybox before expensive art. https://www.gamedeveloper.com/design/postmortem-naughty-dog-s-i-uncharted-drake-s-fortune-i-
