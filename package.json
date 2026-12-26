@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "three": "0.180.0",
+    "jolt-physics": "1.1.2",
     "@dimforge/rapier3d-compat": "0.19.0"
   }
 }
