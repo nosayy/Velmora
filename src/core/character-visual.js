@@ -74,7 +74,7 @@ export function characterJoints(state,phase,speed=undefined){
    q['hip'+side]=[q.pelvis[0]+k*.105,q.pelvis[1],q.pelvis[2]-k*twist*.45];
    q['knee'+side]=[k*.11,crouch?-.32:-.38+lift,crouch?-.24:-.16+(moving?step.z*.4:0)];
    q['foot'+side]=[k*.12,-h+.065+lift,moving?step.z:.015];
-   if(air){q['elbow'+side]=[k*.25,.23,-.16];q['hand'+side]=[k*.22,.28,-.35];q['knee'+side]=[k*.12,-.28,-.25];q['foot'+side]=[k*.12,-.64,.08];}
+   if(air){const rising=state==='jump',lead=k===-1?1:-1;q['elbow'+side]=[k*(rising?.25:.34),rising?.27:.22,rising?-.12:.03];q['hand'+side]=[k*(rising?.23:.48),rising?.39:.12,rising?-.34:.04];q['knee'+side]=[k*.12,rising?-.27+lead*.09:-.40,rising?-.25-lead*.10:-.14];q['foot'+side]=[k*.12,rising?-.64+lead*.08:-.80,rising?.10-lead*.10:.06];}
    if(climb){const reach=state==='ladder'?w*.14:0;q['elbow'+side]=[k*.27,.49+reach,-.24];q['hand'+side]=[k*.19,.73+reach,-.38];q['knee'+side]=[k*.13,-.29-reach,-.25];q['foot'+side]=[k*.12,-.64-reach,-.23];}
    if(swim){const reach=w*.24;q['elbow'+side]=[k*(.28+.07*Math.max(0,w)),.29+reach*.5,-.23];q['hand'+side]=[k*(.25+.12*Math.max(0,w)),.22+reach*.6,-.38-w*.09];q['knee'+side]=[k*.13,-.49,.18-w*.12];q['foot'+side]=[k*.12,-.76,.29+w*.12];if(swimTravel>0){const t=swimTravel;q['elbow'+side]=[k*(.28+.09*w),q.chest[1]-.10,-.23-w*.18*t];q['hand'+side]=[k*(.25+.15*w),q.chest[1]-.14,-.38-w*.30*t];q['hip'+side]=[k*.105,q.pelvis[1],q.pelvis[2]];q['knee'+side]=[k*.13,-.49+.27*t,.18+.48*t-w*.08];q['foot'+side]=[k*.12,-.76+.53*t,.29+.69*t+w*.12];}if(state==='dive'){q['elbow'+side]=[k*(.25+.08*w),-.04+reach*.3,-.37+w*.13];q['hand'+side]=[k*(.18+.10*w),-.08+reach*.35,-.61+w*.24];q['knee'+side]=[k*.13,-.20+w*.10,.66];q['foot'+side]=[k*.12,-.16+w*.19,1.02-w*.06];}}
   }
