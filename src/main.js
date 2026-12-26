@@ -6,6 +6,7 @@ import {checkpoints,loadCheckpoint,saveCheckpoint,nearbyCheckpoint} from './core
 import {Collectibles} from './core/collectibles.js';
 import {Gate} from './core/gate.js';
 import {PressurePlate} from './core/pressure-plate.js';
+import {buildTraversalLab} from './core/traversal-lab.js';
 import {FixedClock} from './core/clock.js';
 import {OrbitCamera} from './core/camera.js';
 import {Input} from './core/input.js';
@@ -22,7 +23,7 @@ async function boot(){
  scene.add(new THREE.HemisphereLight(0xffffff,0x536047,2));const sun=new THREE.DirectionalLight(0xffefd0,2);sun.position.set(8,15,5);scene.add(sun);
  const world=new R.World({x:0,y:-9.81,z:0});world.timestep=1/60;
  function terrain(x,z,w,d,y){const m=new THREE.Mesh(new THREE.BoxGeometry(w,1,d),new THREE.MeshStandardMaterial({color:0x536b42}));m.position.set(x,y-.5,z);scene.add(m);world.createCollider(R.ColliderDesc.cuboid(w/2,.5,d/2).setTranslation(x,y-.5,z));}
- terrain(-14.5,0,51,80,0);terrain(29.5,0,21,80,0);terrain(15,-22.5,8,35,0);terrain(15,22.5,8,35,0);terrain(15,0,8,10,-4);
+ terrain(-14.5,0,51,80,0);terrain(29.5,0,21,80,0);terrain(15,-22.5,8,35,0);terrain(15,22.5,8,35,0);terrain(15,0,8,10,-4);buildTraversalLab(THREE,R,world,scene);
  let checkpoint=loadCheckpoint(localStorage);for(const c of checkpoints){const marker=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,.08,24),new THREE.MeshStandardMaterial({color:0x42cfa1,emissive:0x185c43}));marker.position.set(c.x,.05,c.z);scene.add(marker);}const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(checkpoint.x,checkpoint.y,checkpoint.z).lockRotations());world.createCollider(R.ColliderDesc.capsule(.55,.35),body);
  const player=new THREE.Mesh(new THREE.CapsuleGeometry(.35,1.1),new THREE.MeshStandardMaterial({color:0xb89c70}));scene.add(player);
  for(let i=0;i<12;i++){const x=Math.sin(i*2.4)*12,z=Math.cos(i*2.4)*12;const m=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshStandardMaterial({color:0x777b69}));m.position.set(x,1,z);scene.add(m);world.createCollider(R.ColliderDesc.cuboid(1,1,1).setTranslation(x,1,z));}
