@@ -57,3 +57,6 @@ Owner requested 2026-12-26. Applies equally to Instant and reasoning modes. On '
 
 ### Pending checkpoint after 119
 Commits 2213582 and ff5c457 guard non-finite limb solver inputs and add regression coverage; Foundation and Web prototype checks were observed passing for ff5c457. Commit 5bf2109 uses fixed arm lengths for ladder/hang contacts; its CI and device appearance still need verification. Next executable block: verify CI, add ladder/hang arm-length regression, then refine traversal contacts and water presentation. Do not mark iteration 120 complete yet.
+
+### Block 120B checkpoint
+Commit 5bf2109 passed all four observed push workflows (Pages, Jolt, Foundation, Web prototype). Commit 30a2975 extends the existing ladder/hang contact regression with fixed .28/.26 m arm segment checks. Foundation and Web prototype were in progress and Pages queued at observation; no passing result claimed yet. Next: verify 30a2975 CI, fix any failure, then inspect ladder foot contacts for block 120C. Iteration remains 119 until the coherent 120 implementation is accepted. Device appearance remains unverified.
