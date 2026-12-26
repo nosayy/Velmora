@@ -1,0 +1,1 @@
+export function approachVelocity(current,target,acceleration,dt){const dx=target.x-current.x,dz=target.z-current.z,d=Math.hypot(dx,dz),max=acceleration*dt;if(d<=max||d===0)return {x:target.x,z:target.z};return {x:current.x+dx/d*max,z:current.z+dz/d*max};}
