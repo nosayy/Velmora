@@ -21,7 +21,10 @@ const p=new J.RVec3(0,1.5,0),c=new J.CharacterVirtual(cs,p,q,physics);
 const bp=new J.DefaultBroadPhaseLayerFilter(ovb,1),ol=new J.DefaultObjectLayerFilter(pair,1),bf=new J.BodyFilter(),sf=new J.ShapeFilter(),u=new J.ExtendedUpdateSettings(),g=new J.Vec3(0,-9.81,0);
 const {changeStance}=await import('../../src/core/jolt-stance.js');
 const axis=new J.Vec3(0,0,0),rotation=new J.Quat(0,0,Math.SQRT1_2,Math.SQRT1_2),capsule=new J.CapsuleShape(.55,.30);
-const prone=new J.RotatedTranslatedShape(axis,rotation,capsule);prone.AddRef();
+const proneSettings=new J.RotatedTranslatedShapeSettings(axis,rotation,capsule);
+const proneResult=proneSettings.Create();
+assert.ok(!proneResult.HasError(),'horizontal capsule creation');
+const prone=proneResult.Get();prone.AddRef();
 const poses=[{shape:standing,halfHeight:.9},{shape:prone,halfHeight:.3}],filters=[bp,ol,bf,sf,world.GetTempAllocator()];
 let crouched=false;
 function stance(next){const ok=changeStance(J,c,poses[+crouched],poses[+next],filters);if(ok)crouched=next;return ok;}
