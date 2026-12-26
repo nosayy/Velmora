@@ -1,0 +1,42 @@
+# VELMORA — Game design and production baseline
+Date: 2026-12-26 | GDD 0.4 | Preproduction, no engine validated yet.
+
+## Approved by project owner
+- Android-first landscape realistic third-person 3D adventure; PC/web support; Google Play release goal. Original IP, working title VELMORA (trademark availability not verified).
+- Two selectable protagonists; companion in selected missions only. Science/mysticism/survival atmosphere; connected open regions; occasional combat; balanced survival.
+- Checkpoints plus optional separate hardcore mode; equipment and skills progression; Slovak and English voice acting; adjustable navigation; 8–12 hour campaign target.
+- Most small objects physically interactive; selective destruction; dynamic and scripted time/weather; map revealed by exploration; unlockable outfits/equipment; live 3D menu changes with progress; postgame exploration and New Game+.
+- Singleplayer first; co-op after release. Monetization undecided.
+
+## Proposed content (not yet approved)
+Adrian Vale and Elena Cross; missing expedition, ancient Velmora civilization, Meridian organization, seventh gate; six regions: jungle, Temple of Silence, underground city, mountains, submerged world, seventh gate. Prologue included in first region's five missions. 32 main missions, 24 side missions, 18 optional tombs, 60 artifacts, 12 camps, 3 endings, 3 km² target. Region mission counts 5/5/6/5/5/6. Main mission sequence:
+1. Posledný signál; Prvý oheň; Stopy v džungli; Nie sme sami; Brána v skalách.
+2. Kamenné srdce; Cesta svetla; Pod povrchom; Prvý kľúč; Prebudenie.
+3. Zabudnuté ulice; Hlasy minulosti; Rieka života; Kráľovský archív; Cena poznania; Cesta k oblohe.
+4. Na hrane; Biela smrť; Observatórium; Zrada; Posledný most.
+5. Pod hladinou; Mesto bez vzduchu; Príliv; Hlbiny; Cesta späť.
+6. Všetky cesty; Srdce Velmory; Posledná expedícia; Meridian; Rozhodnutie; Ozveny.
+Resource-based economy, crafting and camps, no grind or lootboxes proposed. Three skill branches (movement, survival, tactics). Pending approval: ending logic, cinematic format, side quest format, fast travel, artifact rewards, animal behavior, expansions and release content scope.
+
+## Research and technical decisions
+- Crystal Dynamics Underworld postmortem: keep mechanics playable during preproduction; iterate art and level design together; avoid disruptive engine refactoring. https://www.gamedeveloper.com/business/postmortem-crystal-dynamics-i-tomb-raider-underworld-i-
+- Naughty Dog Uncharted postmortem: simplify overcomplicated AI/animation; iterate greybox before expensive art. https://www.gamedeveloper.com/design/postmortem-naughty-dog-s-i-uncharted-drake-s-fortune-i-
+- Naughty Dog GDC 2017: animation prototypes, blending, responsive control over pure simulation. https://www.naughtydog.com/blog/naughty_dog_gdc_2017
+- Android: profile CPU/GPU per scene and sustained thermal behavior. https://developer.android.com/games/optimize/gameperformance and https://developer.android.com/games/optimize/adpf
+- Candidate stack: vanilla ES modules, Three.js WebGL2, Rapier WASM, GLB/glTF, KTX2, Web Audio, IndexedDB, Capacitor Android shell, GitHub Pages development builds. Pin dependencies locally; no CDN runtime dependency. WebView performance and packaging are unverified; retain platform abstraction and reconsider if prototype fails.
+- Rapier character controller is a starting point, not complete parkour: https://rapier.rs/docs/user_guides/javascript/character_controller/
+- KTX2 GPU compression: https://threejs.org/docs/pages/KTX2Loader.html
+- Play Asset Delivery for assets only, native integration to validate: https://developer.android.com/guide/playcore/asset-delivery
+- New personal Play accounts: 12 opted-in testers continuously 14 days before applying for production access; recheck at release. https://support.google.com/googleplay/android-developer/answer/14151465
+
+## Production gates
+1. Technical spike: real Android APK, offline launch, touch/gamepad/keyboard, WebGL2/WASM, save/reload, lifecycle, context loss and sustained profiling.
+2. Greybox: movement, camera collision, climbing, swimming, physical interaction, checkpoints. Fixed-step simulation with bounded catch-up and interpolated rendering.
+3. Vertical slice: 15–30 minutes representative jungle/temple gameplay, final-quality sample character, puzzle, combat/stealth encounter, audio and both language pipeline samples. Measure actual content cost and performance before approving full scope.
+4. Asset pipeline: source files separate from optimized runtime assets; licenses/provenance, LODs, collision meshes, compression, automated validation. No unlicensed models/audio/voices.
+5. Production: build regions only after core is playable; content data separate from engine; stable entity IDs and input commands for future co-op. No network implementation before singleplayer completion.
+6. QA: unit/integration/browser/device tests, save migrations, corrupted save recovery, suspend/resume, low memory, thermal tests, offline mode, multiple GPU vendors. Target 30 FPS lower supported tier and sustained 60 FPS on capable phones, not guaranteed. Initial mobile budgets 100–300k visible triangles and 80–150 draw calls, tune by profiling.
+7. Release: signed AAB, asset packs, privacy/data safety, content rating, target API and applicable policies, internal/closed testing, production approval. No claim of release readiness without evidence.
+
+## Documentation rules
+Maintain this baseline, decision log, architecture, asset license register, test matrix, changelog and known issues. Distinguish approved decisions, proposals and measured results. Never claim tests, commits or deployment without verification. No gameplay code added by this documentation commit.
