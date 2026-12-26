@@ -24,8 +24,8 @@ const localPoint=(p,yaw,v)=>{const x=v[0]-p.x,z=v[2]-p.z;return [x*Math.cos(yaw)
 // bend toward the authored knee/elbow pole rather than flipping arbitrarily.
 export function solveLimb(start,mid,end,target,lengths){
  const sub=(a,b)=>a.map((v,i)=>v-b[i]),len=a=>Math.hypot(...a),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
- const upper=lengths?.[0]??len(sub(mid,start)),lower=lengths?.[1]??len(sub(end,mid));if(upper<1e-5||lower<1e-5)return null;
- const direction=sub(target,start),distance=len(direction);if(distance<1e-5)return null;
+ const upper=lengths?.[0]??len(sub(mid,start)),lower=lengths?.[1]??len(sub(end,mid));if(!Number.isFinite(upper)||!Number.isFinite(lower)||upper<1e-5||lower<1e-5)return null;
+ const direction=sub(target,start),distance=len(direction);if(!Number.isFinite(distance)||distance<1e-5)return null;
  const axis=direction.map(v=>v/distance),reach=clamp(distance,Math.abs(upper-lower)+.0001,upper+lower-.0001);
  let pole=sub(mid,start);const along=dot(pole,axis);pole=pole.map((v,i)=>v-along*axis[i]);
  if(len(pole)<1e-5){pole=Math.abs(axis[2])<.9?[0,0,-1]:[0,1,0];const a=dot(pole,axis);pole=pole.map((v,i)=>v-a*axis[i]);}
