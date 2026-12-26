@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {ladderNearby} from '../src/core/traversal.js';const l={x:0,z:0,bottom:1,top:5};test('ladder bounds',()=>{assert.equal(ladderNearby({x:0,y:2,z:0},l),true);assert.equal(ladderNearby({x:2,y:2,z:0},l),false);assert.equal(ladderNearby({x:0,y:6,z:0},l),false);});
