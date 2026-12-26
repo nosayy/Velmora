@@ -75,7 +75,7 @@ export function characterJoints(state,phase,speed=undefined){
    q['knee'+side]=[k*.11,crouch?-.32:-.38+lift,crouch?-.24:-.16+(moving?step.z*.4:0)];
    q['foot'+side]=[k*.12,-h+.065+lift,moving?step.z:.015];
    if(air){const rising=state==='jump',lead=k===-1?1:-1;q['elbow'+side]=[k*(rising?.25:.34),rising?.27:.22,rising?-.12:.03];q['hand'+side]=[k*(rising?.23:.48),rising?.39:.12,rising?-.34:.04];q['knee'+side]=[k*.12,rising?-.27+lead*.09:-.40,rising?-.25-lead*.10:-.14];q['foot'+side]=[k*.12,rising?-.64+lead*.08:-.80,rising?.10-lead*.10:.06];}
-   if(climb){const reach=state==='ladder'?w*.14:0;q['elbow'+side]=[k*.27,.49+reach,-.24];q['hand'+side]=[k*.19,.73+reach,-.38];q['knee'+side]=[k*.13,-.29-reach,-.25];q['foot'+side]=[k*.12,-.64-reach,-.23];}
+   if(climb){const reach=state==='ladder'?w*.14:0;q['elbow'+side]=[k*.24,.43+reach*.7,-.26];q['hand'+side]=[k*.19,.73+reach,-.38];q['knee'+side]=[k*.13,-.29-reach,-.25];q['foot'+side]=[k*.12,-.64-reach,-.23];}
    if(swim){const reach=w*.24;q['elbow'+side]=[k*(.28+.07*Math.max(0,w)),.29+reach*.5,-.23];q['hand'+side]=[k*(.25+.12*Math.max(0,w)),.22+reach*.6,-.38-w*.09];q['knee'+side]=[k*.13,-.49,.18-w*.12];q['foot'+side]=[k*.12,-.76,.29+w*.12];if(swimTravel>0){const t=swimTravel;q['elbow'+side]=[k*(.28+.09*w),q.chest[1]-.10,-.23-w*.18*t];q['hand'+side]=[k*(.25+.15*w),q.chest[1]-.14,-.38-w*.30*t];q['hip'+side]=[k*.105,q.pelvis[1],q.pelvis[2]];q['knee'+side]=[k*.13,-.49+.27*t,.18+.48*t-w*.08];q['foot'+side]=[k*.12,-.76+.53*t,.29+.69*t+w*.12];}if(state==='dive'){q['elbow'+side]=[k*(.25+.08*w),-.04+reach*.3,-.37+w*.13];q['hand'+side]=[k*(.18+.10*w),-.08+reach*.35,-.61+w*.24];q['knee'+side]=[k*.13,-.20+w*.10,.66];q['foot'+side]=[k*.12,-.16+w*.19,1.02-w*.06];}}
   }
  }
@@ -93,7 +93,7 @@ export function createCharacterVisual(T,probe=()=>null){
   if(m.state==='path'&&site&&site.kind!=='ladder'){
    const lift=clamp((p.y-site.height+.25)/1.1,0,1);
    q.pelvis=[0,-.10,.08];q.chest=[0,.28,-.20*lift];q.head=[0,.57,-.23*lift];
-   for(const [side,k] of [['L',-1],['R',1]]){q['shoulder'+side]=[k*.20,q.chest[1],q.chest[2]];q['elbow'+side]=[k*.24,.22+.22*(1-lift),-.31];q['hand'+side]=[k*.19,.12+.53*(1-lift),-.43];q['hip'+side]=[k*.105,-.10,.08];q['knee'+side]=[k*.12,-.32+.14*lift,-.21];q['foot'+side]=[k*.12,-.78+.29*lift,.05];}
+   for(const [side,k] of [['L',-1],['R',1]]){q['shoulder'+side]=[k*.20,q.chest[1],q.chest[2]];q['elbow'+side]=[k*.23,.22+.15*(1-lift),-.31];q['hand'+side]=[k*.19,.12+.53*(1-lift),-.43];q['hip'+side]=[k*.105,-.10,.08];q['knee'+side]=[k*.12,-.32+.14*lift,-.21];q['foot'+side]=[k*.12,-.78+.29*lift,.05];}
   }
   const prone=m.state==='crawl'||m.state==='prone',wasProne=lastState==='crawl'||lastState==='prone',crouch=m.state.startsWith('crouch'),wasCrouch=lastState?.startsWith('crouch')??false;
   if(!blended||prone!==wasProne||crouch!==wasCrouch){blended=q;blendFrom=null;}
