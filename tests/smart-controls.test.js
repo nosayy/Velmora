@@ -23,3 +23,5 @@ test('HTML contains precisely two gameplay buttons; reset is in the debug menu',
 });
 
 test('automatic passage hides all action slots and suppresses requests',()=>{for(let mode=0;mode<3;mode++){assert.equal(actionRequest(mode,'primary',true),null);assert.equal(actionRequest(mode,'secondary',true),null);}});
+
+test('climbing reuses two existing slots, with release and safe jump alternative',()=>{for(const context of ['moving','hang','ladder','ledgeNear','ladderNear'])assert.ok(Object.values(movementActions(0,false,context)).filter(Boolean).length<=2);assert.equal(actionRequest(0,'primary',false,'ledgeNear'),'traverse');assert.equal(actionRequest(0,'secondary',false,'ledgeNear'),'jump');assert.equal(actionRequest(0,'secondary',false,'hang'),'release');assert.equal(actionRequest(0,'primary',false,'ladder'),'release');assert.equal(actionRequest(0,'primary',true,'ladderNear'),null);});
