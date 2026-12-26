@@ -92,7 +92,7 @@ export class CharacterContacts {
      const x=m.state==='path'?clamp(p.x+k*.19,site.x-site.halfWidth+.12,site.x+site.halfWidth-.12):site.x+k*.19;
      const target=localPoint(p,m.yaw,[x,y,edge+face*(m.state==='ladder'?.07:.025)]);
      if(Math.hypot(...target.map((v,i)=>v-hand[i]))>.48)continue;
-     const solved=solveLimb(q['shoulder'+s],q['elbow'+s],hand,target,m.state==='path'?ARM_LENGTHS:undefined);
+     const solved=solveLimb(q['shoulder'+s],q['elbow'+s],hand,target,ARM_LENGTHS);
      if(solved){q['elbow'+s]=solved.mid;q['hand'+s]=solved.end;this.count++;}
     }
    }
