@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {STAIR_GAIT,stairSpeed,approachStairSpeed} from '../src/core/stair-gait.js';
+test('all gait anchors match ascent and descent targets',()=>{for(const mode of ['level','up','down'])STAIR_GAIT.level.forEach((v,i)=>assert.ok(Math.abs(stairSpeed(v,mode)-STAIR_GAIT[mode][i])<1e-9));});
+test('stair speed is monotonic, bounded and slower than level',()=>{let prev=0;for(let i=0;i<=100;i++){const v=i*5.335/100;const s=stairSpeed(v,'up');assert.ok(s>=prev&&s<=v+1e-9&&s<=1.8+1e-9);prev=s;}});
+test('entry braking and exit acceleration do not overshoot',()=>{let s=5.335;for(let i=0;i<60;i++)s=approachStairSpeed(s,1.8,1/60);assert.ok(Math.abs(s-1.8)<1e-9);for(let i=0;i<60;i++)s=approachStairSpeed(s,5.335,1/60);assert.ok(Math.abs(s-5.335)<1e-9);});
