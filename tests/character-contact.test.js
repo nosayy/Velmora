@@ -56,3 +56,16 @@ test('ladder planted foot preserves leg lengths while swing foot remains authore
   assert.ok(Math.abs(dist(q['knee'+s],q['foot'+s])-.435)<1e-6);
  }
 });
+
+test('ladder rung anchor persists across small root movement and clears on exit',()=>{
+ const c=new CharacterContacts(()=>null),site={id:'ladder',x:10,z:3,halfDepth:1.35,height:3};
+ const m={state:'ladder',yaw:0,phase:Math.PI/2};
+ const p={x:10,y:1.1,z:4.83};
+ const a=characterJoints('ladder',m.phase);c.apply(a,p,m,.016,site);
+ assert.ok(c.ladderFeet.L);const rung=c.ladderFeet.L.rung;
+ const b=characterJoints('ladder',m.phase);c.apply(b,{...p,y:p.y+.04},m,.016,site);
+ assert.equal(c.ladderFeet.L?.rung,rung);
+ assert.ok(Math.abs(a.footL[1]+p.y-b.footL[1]-p.y-.04)<1e-6);
+ c.apply(characterJoints('swim',0),p,{state:'swim',yaw:0},.016,null);
+ assert.equal(c.ladderFeet.L,null);assert.equal(c.ladderFeet.R,null);
+});
