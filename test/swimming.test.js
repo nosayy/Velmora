@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {inWater,oxygenStep,nextSwimDepth} from '../src/core/swimming.js';
+test('oxygen depletion and recovery clamp',()=>{assert.equal(oxygenStep(45,true,45),0);assert.equal(oxygenStep(0,false,12),45);assert.equal(oxygenStep(20,false,1),24);});
+test('depth holds on release and rise resets',()=>{assert.equal(nextSwimDepth(-1,false,false,false,1),-1);assert.equal(nextSwimDepth(-2.8,true,false,false,1),-2.9);assert.equal(nextSwimDepth(-1,false,true,false,1),.45);assert.equal(nextSwimDepth(-1,false,false,true,1),.45);});
+test('water volume bounds',()=>{const w={x:15,z:0,w:8,d:10,surface:0};assert.equal(inWater({x:15,y:0,z:0},w),true);assert.equal(inWater({x:20,y:0,z:0},w),false);assert.equal(inWater({x:15,y:2,z:0},w),false);});
