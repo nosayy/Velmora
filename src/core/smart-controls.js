@@ -5,5 +5,6 @@ const contexts=Object.freeze([
  Object.freeze({primary:Object.freeze({label:'Prikrčiť',command:'crouch'}),secondary:null})
 ]);
 const automatic=Object.freeze({primary:null,secondary:null});
-export function movementActions(mode,locked=false){return locked?automatic:contexts[mode]??contexts[0];}
-export function actionRequest(mode,slot,locked=false){return movementActions(mode,locked)[slot]?.command??null;}
+const traversalActions=Object.freeze({moving:automatic,hang:{primary:{label:'Vyliezť',command:'traverse'},secondary:{label:'Pustiť',command:'release'}},ladder:{primary:{label:'Pustiť',command:'release'},secondary:null},ledgeNear:{primary:{label:'Vyliezť',command:'traverse'},secondary:contexts[0].primary},ladderNear:{primary:{label:'Liezť',command:'traverse'},secondary:contexts[0].primary}});
+export function movementActions(mode,locked=false,context=null){return locked?automatic:mode===0&&traversalActions[context]?traversalActions[context]:contexts[mode]??contexts[0];}
+export function actionRequest(mode,slot,locked=false,context=null){return movementActions(mode,locked,context)[slot]?.command??null;}
