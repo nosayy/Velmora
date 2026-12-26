@@ -5,6 +5,7 @@ on:
       - '.github/workflows/jolt-evaluation.yml'
       - 'experiments/jolt/**'
       - 'src/core/jolt-stance.js'
+      - 'src/core/jolt-step-gate.js'
       - 'src/jolt-lab.js'
       - 'src/jolt-lab.html'
   workflow_dispatch:
