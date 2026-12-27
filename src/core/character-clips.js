@@ -2,17 +2,21 @@
 export function createClipController(T, scene, clips, mapping) {
  if (!scene || !Array.isArray(clips) || !mapping) throw new Error('Invalid character asset');
  let skinned=false;
- scene.traverse(node=>{if(node.isSkinnedMesh && node.skeleton?.bones.length) skinned=true;});
+ const roots=new Set([scene.name,scene.uuid]);
+ scene.traverse(node=>{if(node.isSkinnedMesh && node.skeleton?.bones.length){skinned=true;for(const bone of node.skeleton.bones){if(!node.skeleton.bones.includes(bone.parent)){roots.add(bone.name);roots.add(bone.uuid);}}}});
  if(!skinned) throw new Error('Character requires a skinned mesh');
  const mixer=new T.AnimationMixer(scene), actions=new Map();
  for(const [state,name] of Object.entries(mapping)){
   const clip=clips.find(c=>c.name===name);
   if(!clip || !Number.isFinite(clip.duration) || clip.duration<=0) throw new Error('Missing or invalid clip: '+name);
   if(clip.tracks.some(t=>!Array.from(t.values).every(Number.isFinite))) throw new Error('Invalid animation values: '+name);
-  // Reject horizontal translation on every animated node: in-place contract.
+  // Reject horizontal translation on skeletal roots: in-place contract.
   // Vertical motion and rotations remain available for skeletal poses.
   for(const track of clip.tracks){
    if(!track.name.endsWith('.position'))continue;
+   const target=T.PropertyBinding.parseTrackName(track.name);
+   const name=target.objectName==='bones'?target.objectIndex:target.nodeName;
+   if(!roots.has(name) && name!==undefined && name!=='')continue;
    const stride=track.getValueSize();
    if(stride!==3)throw new Error('Unsupported position track: '+track.name);
    for(let i=3;i<track.values.length;i+=3){
