@@ -32,3 +32,9 @@ test('GLB loader accepts a mapped skeletal asset',async()=>{
  const result=await tryCharacterAsset(T,{loadAsync:async()=>({scene,animations:clips})},'hero.glb',{idle:'Idle'});
  assert.equal(result.error,null);assert.equal(result.asset.scene,scene);result.asset.controller.dispose();
 });
+
+test('rejects horizontal animated translation before playback',()=>{
+ const {scene}=fixture();
+ const clip=new T.AnimationClip('Idle',1,[new T.VectorKeyframeTrack('Hip.position',[0,1],[0,0,0,1,0,0])]);
+ assert.throws(()=>createClipController(T,scene,[clip],{idle:'Idle'}),/in-place conversion/);
+});
