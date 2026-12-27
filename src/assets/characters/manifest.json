@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "model": "hero.glb",
+  "clips": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "jog": "Jog",
+    "run": "Run"
+  },
+  "alignment": {
+    "scale": 1,
+    "yaw": 0,
+    "offsetY": -0.9
+  }
+}
