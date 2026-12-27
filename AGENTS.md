@@ -72,3 +72,7 @@ Owner rejected procedural visual quality and requested realistic male/female ski
 
 ### External character integration checkpoint
 bb846f2 adds four loader/controller tests; Foundation and Web prototype passed, Pages cancelled. 7dbd29b/4ec4e84/8e8b9fb add root horizontal translation validation and regression; latest CI unverified. 811ead0 exposes attachAsset on existing visual and switches visibility by supported state; runtime does not yet call loader or attachAsset. No production model, alignment, retargeting or device acceptance. Next verify CI, test attach/fallback, select licensed model and clips, validate scale/origin and wire runtime. Iteration remains 119.
+
+
+### Hero 1 integration checkpoint (2026-12-27)
+The owner-supplied CC0 female model is integrated as the singleplayer character in the existing lab. Details and rebuild instructions in docs/CHARACTER-ANIMATION.md; 16 mapped states, native walk/run, bind-space A/T correction, same skin for procedural missing-source clips, Jolt and Smart Controls unchanged. Local 95/95 non-native Node checks, native Jolt suite and Pages CI still to verify. Do not mark visual acceptance or iteration 120 complete before owner device test; next block is actual live verification and targeted fixes, not another standalone animation tester.

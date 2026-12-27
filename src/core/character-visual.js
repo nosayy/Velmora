@@ -90,6 +90,12 @@ export function createCharacterVisual(T,probe=()=>null){
  const family=state=>['walk','jog','run'].includes(state)?'locomotion':state==='jump'||state==='fall'?'air':state;
  function update(p,m,dt,site=null){
   root.position.set(p.x,p.y,p.z);root.rotation.y=m.yaw;
+  if(external){
+   const active=external.update?external.update(m,dt):external.controller.update(m.state,dt);
+   external.scene.visible=active;rig.mesh.visible=!active;
+   if(active)return;
+   if(external.reset)external.reset();else external.controller.reset();
+  }
   const q=characterJoints(m.state,m.phase,m.gaitSpeed??m.speed);
   if(m.state==='path'&&site&&site.kind!=='ladder'){
    const lift=clamp((p.y-site.height+.25)/1.1,0,1);
@@ -109,7 +115,8 @@ export function createCharacterVisual(T,probe=()=>null){
   const rendered=Object.fromEntries(Object.entries(blended).map(([k,v])=>[k,v.slice()]));
   if(GROUND_GAITS.has(m.state))stabilizeGroundPose(rendered);
   contacts.apply(rendered,p,m,dt,site);rig.apply(rendered);
-  if(external){const active=external.controller.update(m.state,dt);external.scene.visible=active;rig.mesh.visible=!active;if(!active)external.controller.reset();}
+
  }
- return {root,mesh:rig.mesh,update,attachAsset,contactCount:()=>contacts.count,lockedFeet:()=>contacts.locked,reset(){blended=null;lastState=null;blendFrom=null;blendTime=0;contacts.reset();external?.controller.reset();},dispose(){if(external){external.controller.dispose();root.remove(external.scene);external=null;}rig.dispose();}};
+ return {root,mesh:rig.mesh,update,attachAsset,contactCount:()=>contacts.count,lockedFeet:()=>contacts.locked,reset(){blended=null;lastState=null;blendFrom=null;blendTime=0;contacts.reset();if(external?.reset)external.reset();else external?.controller.reset();},dispose(){if(external){external.controller.dispose();root.remove(external.scene);external=null;}rig.dispose();}};
 }
+

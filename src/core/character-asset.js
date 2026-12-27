@@ -1,14 +1,29 @@
-import {createClipController} from './character-clips.js';
+import {createClipController} from './character-clips.js?v=hero1';
 export async function loadCharacterAsset(T, loader, url, mapping, alignment={}){
  let gltf;
  try{
   gltf=await loader.loadAsync(url);
   const scene=gltf.scene;
-  const {scale=1,yaw=0,offsetY=0}=alignment;
-  if(![scale,yaw,offsetY].every(Number.isFinite)||scale<=0)throw new Error('Invalid character alignment');
+  const {scale=1,yaw=0,offsetY=0,stateOffsets={}}=alignment;
+  if(![scale,yaw,offsetY,...Object.values(stateOffsets)].every(Number.isFinite)||scale<=0)throw new Error('Invalid character alignment');
   const wrapper=new T.Group();wrapper.scale.setScalar(scale);wrapper.rotation.y=yaw;wrapper.position.y=offsetY;wrapper.add(scene);
   const controller=createClipController(T,scene,gltf.animations,mapping);
-  return {scene:wrapper,controller};
+  let last=null;
+  const targets={walk:1.6,jog:3.2,run:4.5,crouchWalk:.8,swim:1.5,dive:1.2};
+  return {scene:wrapper,controller,
+   update(m,dt){
+    const state=m.state==='swim'&&m.speed<.12&&mapping.swimIdle?'swimIdle':m.state;
+    const offset=stateOffsets[state]??offsetY;
+    const snap=last!==null&&Math.abs(offset-wrapper.position.y)>.25;
+    wrapper.position.y=offset;
+    wrapper.position.z=state==='crawl'||state==='prone'?.12:0;
+    const speed=targets[state]?Math.max(.25,(m.gaitSpeed??m.speed)/targets[state]):1;
+    const phase=state==='ladder'||state==='crawl'?m.phase:null;
+    const active=controller.update(state,dt,speed,{snap,phase});
+    last=active?state:null;return active;
+   },
+   reset(){last=null;controller.reset();}
+  };
  }catch(error){
   if(gltf?.scene)gltf.scene.traverse(n=>{n.geometry?.dispose();for(const m of (Array.isArray(n.material)?n.material:[n.material]))m?.dispose();});
   throw error;
@@ -18,3 +33,4 @@ export async function tryCharacterAsset(T,loader,url,mapping,alignment={}){
  try{return {asset:await loadCharacterAsset(T,loader,url,mapping,alignment),error:null};}
  catch(error){return {asset:null,error:String(error?.message??error)};}
 }
+

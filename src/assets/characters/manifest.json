@@ -1,15 +1,18 @@
 {
-  "enabled": false,
+  "enabled": true,
   "model": "hero.glb",
   "clips": {
-    "idle": "Idle",
-    "walk": "Walk",
-    "jog": "Jog",
-    "run": "Run"
+    "idle": "idle", "walk": "walk", "jog": "jog", "run": "run",
+    "crouchIdle": "crouchIdle", "crouchWalk": "crouchWalk",
+    "prone": "prone", "crawl": "crawl", "jump": "jump", "fall": "fall",
+    "ladder": "ladder", "hang": "hang", "path": "path",
+    "swim": "swim", "swimIdle": "swimIdle", "dive": "dive"
   },
   "alignment": {
-    "scale": 1,
-    "yaw": 0,
-    "offsetY": -0.9
+    "scale": 1, "yaw": 3.141592653589793, "offsetY": -0.9,
+    "stateOffsets": {
+      "crouchIdle": -0.6, "crouchWalk": -0.6, "crawl": -0.2, "prone": -0.25,
+      "swim": 0.2, "swimIdle": 0.1
+    }
   }
 }

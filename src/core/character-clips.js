@@ -24,20 +24,23 @@ export function createClipController(T, scene, clips, mapping) {
      throw new Error('Horizontal translation requires in-place conversion: '+track.name);
    }
   }
-  actions.set(state,mixer.clipAction(clip));
+  const action=mixer.clipAction(clip);
+  if(['jump','path'].includes(state)){action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;}
+  actions.set(state,action);
  }
  if(!actions.has('idle')) throw new Error('Idle clip required');
  let current=null;
  return {
-  update(state,dt,speed=1){
+  update(state,dt,speed=1,{snap=false,phase=null}={}){
    const next=actions.get(state);
    if(!next)return false;
    if(next!==current){
     next.reset().setEffectiveWeight(1).play();
-    if(current)current.crossFadeTo(next,.18,false);
+    if(current){if(snap)current.stop();else current.crossFadeTo(next,.18,false);}
     current=next;
    }
-   next.setEffectiveTimeScale(Number.isFinite(speed)?Math.max(0,Math.min(3,speed)):1);
+   next.setEffectiveTimeScale(phase!==null?0:Number.isFinite(speed)?Math.max(0,Math.min(3,speed)):1);
+   if(phase!==null&&Number.isFinite(phase))next.time=((phase%(2*Math.PI)+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*next.getClip().duration;
    mixer.update(Number.isFinite(dt)?Math.max(0,Math.min(.1,dt)):0);
    return true;
   },
@@ -45,3 +48,4 @@ export function createClipController(T, scene, clips, mapping) {
   dispose(){mixer.stopAllAction();mixer.uncacheRoot(scene);}
  };
 }
+

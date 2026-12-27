@@ -7,7 +7,7 @@ import {LAB_POOL,poolGeometry,SwimController} from './core/swimming.js?v=119';
 import {OrbitCamera,JoltCameraProbe,RenderTrack,PointerOwner} from './core/camera.js?v=119';
 import {FixedClock} from './core/clock.js';
 import {FrameMetrics,formatMetrics} from './core/performance.js?v=119';
-import {CharacterMotion,createCharacterVisual} from './core/character-visual.js?v=119';
+import {CharacterMotion,createCharacterVisual} from './core/character-visual.js?v=hero1';
 import {JoltFootProbe} from './core/character-contact.js?v=119';
 export function startLab({T,J,characterAsset=null,document=globalThis.document,window=globalThis.window,createRenderer=T=>new T.WebGLRenderer({antialias:true})}){
 const hud=document.querySelector('#hud');
@@ -82,7 +82,8 @@ function frame(now){if(paused()){window.requestAnimationFrame(frame);return;}con
 for(const sign of signs){const d=Math.hypot(sign.position.x-p.x,sign.position.z-p.z);const cameraDistance=sign.position.distanceTo(camera.position);sign.material.opacity=Math.min(1,Math.max(0,(d-1.6)/1.6),Math.max(0,(cameraDistance-1.4)/1.6));sign.visible=sign.material.opacity>.025;}
 if(now-shadowAt>=66){shadowAt=now;shadowY=swim.active?null:shadowProbe.height(p.x,p.y-.15,p.z);}
 shadow.visible=player.visible&&Number.isFinite(shadowY)&&!swim.active; if(shadow.visible){shadow.position.set(p.x,shadowY+.012,p.z);shadow.scale.set(mode()===2?.8:1,mode()===2?1.35:1,1);shadow.rotation.z=motion.snapshot().yaw;shadow.material.opacity=Math.max(.15,1-Math.max(0,p.y-poses[pose].halfHeight-shadowY)*.45);}
-renderer.render(scene,camera);telemetry.record(now,steps,renderer.info?.render);if(now-lastHud>=500){lastHud=now;const m=telemetry.summary();hud.textContent='VELMORA | Greybox 1 / 119 | Jolt EXP | '+(m.fps??'–')+' FPS | '+Math.hypot(vx,vz).toFixed(1)+' m/s | '+(['STAND','CROUCH','CRAWL'][mode()])+(swim.active?' | '+(swim.diving?'DIVE':'SWIM')+' | O₂ '+Math.ceil(swim.oxygen)+' s':'')+(autoLocked?' | AUTO':'')+(traversal.active?' | '+traversal.active.kind.toUpperCase():'');if(diagnostics)diagnostics.textContent=formatMetrics(m,renderer.getPixelRatio(),viewDistance);}window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)});
+renderer.render(scene,camera);telemetry.record(now,steps,renderer.info?.render);if(now-lastHud>=500){lastHud=now;const m=telemetry.summary();hud.textContent='VELMORA | Greybox 1 / 119 | '+(characterAsset?'HERO':'PROXY')+' | Jolt EXP | '+(m.fps??'–')+' FPS | '+Math.hypot(vx,vz).toFixed(1)+' m/s | '+(['STAND','CROUCH','CRAWL'][mode()])+(swim.active?' | '+(swim.diving?'DIVE':'SWIM')+' | O₂ '+Math.ceil(swim.oxygen)+' s':'')+(autoLocked?' | AUTO':'')+(traversal.active?' | '+traversal.active.kind.toUpperCase():'');if(diagnostics)diagnostics.textContent=formatMetrics(m,renderer.getPixelRatio(),viewDistance);}window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)});
 return Object.freeze({snapshot:()=>({...capturePose(),mode:mode(),autoLocked,swimming:swim.context,traversal:traversal.context,oxygen:swim.oxygen,yaw:orbit.yaw,pitch:orbit.pitch,viewDistance,paused:paused(),animation:{...motion.snapshot(),contacts:visual.contactCount(),lockedFeet:visual.lockedFeet()},metrics:telemetry.summary()}),reset:resetLab});
 }
+
 
