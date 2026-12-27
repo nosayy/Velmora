@@ -9,6 +9,17 @@ export function createClipController(T, scene, clips, mapping) {
   const clip=clips.find(c=>c.name===name);
   if(!clip || !Number.isFinite(clip.duration) || clip.duration<=0) throw new Error('Missing or invalid clip: '+name);
   if(clip.tracks.some(t=>!Array.from(t.values).every(Number.isFinite))) throw new Error('Invalid animation values: '+name);
+  // Reject horizontal translation on every animated node: in-place contract.
+  // Vertical motion and rotations remain available for skeletal poses.
+  for(const track of clip.tracks){
+   if(!track.name.endsWith('.position'))continue;
+   const stride=track.getValueSize();
+   if(stride!==3)throw new Error('Unsupported position track: '+track.name);
+   for(let i=3;i<track.values.length;i+=3){
+    if(Math.abs(track.values[i]-track.values[0])>.001 || Math.abs(track.values[i+2]-track.values[2])>.001)
+     throw new Error('Horizontal translation requires in-place conversion: '+track.name);
+   }
+  }
   actions.set(state,mixer.clipAction(clip));
  }
  if(!actions.has('idle')) throw new Error('Idle clip required');
