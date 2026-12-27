@@ -66,3 +66,6 @@ Commit 5bf2109 passed all four observed push workflows (Pages, Jolt, Foundation,
 
 ### Block 120D checkpoint
 b61029f retains each planted ladder foot's rung while within authored correction and physical limb reach limits; clears on swing, invalid target, site change or traversal exit. Foundation and Web prototype passed on implementation. Regression 8bcc6f1 checks world-height stability across .04 m root movement and clearing on swim; Foundation, Web prototype and Pages still running at observation. Visual device feedback/video requested from owner; no visual acceptance claimed. Next verify regression, address observed animation issues before further ladder polish, then water presentation. Iteration remains 119.
+
+### External character prototype checkpoint
+Owner rejected procedural visual quality and requested realistic male/female skins and professional animation clips. e6e5a96 adds standalone AnimationMixer controller; 400822f adds injectable GLB loader and error result. Neither is wired into runtime yet. No imported model or verified in-place clip or visual acceptance yet. Next add focused controller/loader tests, enforce root-motion contract, select licensed assets and integrate fallback into runtime. Preserve Jolt and Smart Controls; iteration stays 119.
