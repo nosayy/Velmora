@@ -30,11 +30,18 @@ test('GLB loader returns fallback result on load failure',async()=>{
 test('GLB loader accepts a mapped skeletal asset',async()=>{
  const {scene,clips}=fixture();
  const result=await tryCharacterAsset(T,{loadAsync:async()=>({scene,animations:clips})},'hero.glb',{idle:'Idle'});
- assert.equal(result.error,null);assert.equal(result.asset.scene,scene);result.asset.controller.dispose();
+ assert.equal(result.error,null);assert.equal(result.asset.scene.children[0],scene);result.asset.controller.dispose();
 });
 
 test('rejects horizontal animated translation before playback',()=>{
  const {scene}=fixture();
  const clip=new T.AnimationClip('Idle',1,[new T.VectorKeyframeTrack('Hip.position',[0,1],[0,0,0,1,0,0])]);
  assert.throws(()=>createClipController(T,scene,[clip],{idle:'Idle'}),/in-place conversion/);
+});
+
+test('alignment wrapper preserves skeletal scene and applies explicit transform',async()=>{
+ const {scene,clips}=fixture(),loader={loadAsync:async()=>({scene,animations:clips})};
+ const result=await tryCharacterAsset(T,loader,'hero.glb',{idle:'Idle'},{scale:.5,yaw:Math.PI,offsetY:-.9});
+ assert.equal(result.error,null);assert.equal(result.asset.scene.scale.x,.5);assert.equal(result.asset.scene.rotation.y,Math.PI);assert.equal(result.asset.scene.position.y,-.9);result.asset.controller.dispose();
+ const invalid=await tryCharacterAsset(T,loader,'hero.glb',{idle:'Idle'},{scale:0});assert.equal(invalid.asset,null);
 });
