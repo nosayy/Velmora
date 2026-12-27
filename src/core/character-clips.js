@@ -1,0 +1,32 @@
+// Render-only animation controller. Physics owns the world transform.
+export function createClipController(T, scene, clips, mapping) {
+ if (!scene || !Array.isArray(clips) || !mapping) throw new Error('Invalid character asset');
+ let skinned=false;
+ scene.traverse(node=>{if(node.isSkinnedMesh && node.skeleton?.bones.length) skinned=true;});
+ if(!skinned) throw new Error('Character requires a skinned mesh');
+ const mixer=new T.AnimationMixer(scene), actions=new Map();
+ for(const [state,name] of Object.entries(mapping)){
+  const clip=clips.find(c=>c.name===name);
+  if(!clip || !Number.isFinite(clip.duration) || clip.duration<=0) throw new Error('Missing or invalid clip: '+name);
+  if(clip.tracks.some(t=>!Array.from(t.values).every(Number.isFinite))) throw new Error('Invalid animation values: '+name);
+  actions.set(state,mixer.clipAction(clip));
+ }
+ if(!actions.has('idle')) throw new Error('Idle clip required');
+ let current=null;
+ return {
+  update(state,dt,speed=1){
+   const next=actions.get(state);
+   if(!next)return false;
+   if(next!==current){
+    next.reset().setEffectiveWeight(1).play();
+    if(current)current.crossFadeTo(next,.18,false);
+    current=next;
+   }
+   next.setEffectiveTimeScale(Number.isFinite(speed)?Math.max(0,Math.min(3,speed)):1);
+   mixer.update(Number.isFinite(dt)?Math.max(0,Math.min(.1,dt)):0);
+   return true;
+  },
+  reset(){mixer.stopAllAction();current=null;},
+  dispose(){mixer.stopAllAction();mixer.uncacheRoot(scene);}
+ };
+}
