@@ -85,7 +85,8 @@ export function characterJoints(state,phase,speed=undefined){
 // One skinned mesh and hierarchical bones; current poses are still procedural.
 export function createCharacterVisual(T,probe=()=>null){
  const rig=createCharacterRig(T,characterJoints('idle',0)),root=rig.root,contacts=new CharacterContacts(probe);
- let blended=null,lastState=null,blendFrom=null,blendTime=0;
+ let blended=null,lastState=null,blendFrom=null,blendTime=0,external=null;
+ function attachAsset(asset){if(external)throw new Error('External character already attached');if(!asset?.scene||!asset?.controller)throw new Error('Invalid external character');external=asset;root.add(asset.scene);asset.scene.visible=false;}
  const family=state=>['walk','jog','run'].includes(state)?'locomotion':state==='jump'||state==='fall'?'air':state;
  function update(p,m,dt,site=null){
   root.position.set(p.x,p.y,p.z);root.rotation.y=m.yaw;
@@ -108,6 +109,7 @@ export function createCharacterVisual(T,probe=()=>null){
   const rendered=Object.fromEntries(Object.entries(blended).map(([k,v])=>[k,v.slice()]));
   if(GROUND_GAITS.has(m.state))stabilizeGroundPose(rendered);
   contacts.apply(rendered,p,m,dt,site);rig.apply(rendered);
+  if(external){const active=external.controller.update(m.state,dt);external.scene.visible=active;rig.mesh.visible=!active;if(!active)external.controller.reset();}
  }
- return {root,mesh:rig.mesh,update,contactCount:()=>contacts.count,lockedFeet:()=>contacts.locked,reset(){blended=null;lastState=null;blendFrom=null;blendTime=0;contacts.reset();},dispose:rig.dispose};
+ return {root,mesh:rig.mesh,update,attachAsset,contactCount:()=>contacts.count,lockedFeet:()=>contacts.locked,reset(){blended=null;lastState=null;blendFrom=null;blendTime=0;contacts.reset();external?.controller.reset();},dispose(){if(external){external.controller.dispose();root.remove(external.scene);external=null;}rig.dispose();}};
 }
