@@ -57,3 +57,14 @@ test('jump and fall have distinct silhouettes',()=>{
  const jump=characterJoints('jump',0),fall=characterJoints('fall',0);
  assert.notEqual(jump.kneeL[1],jump.kneeR[1]);assert.ok(fall.handR[0]>jump.handR[0]);
 });
+
+test('external character switches visibility without changing physics transform',()=>{
+ const visual=createCharacterVisual(T),scene=new T.Group();let resets=0,disposed=false;
+ visual.attachAsset({scene,controller:{update:state=>state==='idle',reset:()=>resets++,dispose:()=>{disposed=true;}}});
+ const p={x:2,y:3,z:4},m={state:'idle',speed:0,yaw:.5,phase:0};
+ visual.update(p,m,1/60);assert.equal(scene.visible,true);assert.equal(visual.mesh.visible,false);
+ visual.update(p,{...m,state:'swim'},1/60);assert.equal(scene.visible,false);assert.equal(visual.mesh.visible,true);assert.ok(resets>0);
+ assert.deepEqual(visual.root.position.toArray(),[2,3,4]);
+ visual.update(p,m,1/60);assert.equal(scene.visible,true);
+ visual.dispose();assert.equal(disposed,true);assert.equal(scene.parent,null);
+});
