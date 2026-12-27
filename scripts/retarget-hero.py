@@ -142,11 +142,9 @@ def pose_bake(g,name,data):
 def main():
  g,s,k=map(GLB,sys.argv[1:4])
  native=list(g.j['animations']);g.j['animations']=[]
- # Native locomotion was authored for this exact mesh; preserve bone rotations and vertical bob.
- for a in native:
-  times=np.linspace(0,duration(g,a),max(2,round(duration(g,a)*30)+1));p,q=g.sample(a,times)
-  h=g.names['Hips'];p[:,h,[0,2]]=g.p[h,[0,2]]
-  add(g,a['name'],times,{i:q[:,i] for i in g.j['skins'][0]['joints']},p[:,h])
+ # Preserve the original native clips verbatim, including bounded pelvis sway.
+ # Source animation accessors and binary buffers remain unchanged.
+ g.j['animations'].extend(native)
  for src,dst in [('Idle_Loop','idle'),('Jog_Fwd_Loop','jog'),('Crouch_Idle_Loop','crouchIdle'),('Crouch_Fwd_Loop','crouchWalk'),('Jump_Start','jump'),('Jump_Loop','fall'),('Swim_Fwd_Loop','swim'),('Swim_Idle_Loop','swimIdle')]:bake(g,s,src,dst)
  bake(g,k,'ClimbUp_1m','path')
  if len(sys.argv)>5:

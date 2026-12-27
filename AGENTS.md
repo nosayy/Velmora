@@ -76,3 +76,6 @@ bb846f2 adds four loader/controller tests; Foundation and Web prototype passed, 
 
 ### Hero 1 integration checkpoint (2026-12-27)
 The owner-supplied CC0 female model is integrated as the singleplayer character in the existing lab. Details and rebuild instructions in docs/CHARACTER-ANIMATION.md; 16 mapped states, native walk/run, bind-space A/T correction, same skin for procedural missing-source clips, Jolt and Smart Controls unchanged. Local 95/95 non-native Node checks, native Jolt suite and Pages CI still to verify. Do not mark visual acceptance or iteration 120 complete before owner device test; next block is actual live verification and targeted fixes, not another standalone animation tester.
+
+### Hero 2 checkpoint
+Owner confirmed Hero 1 loads in the live game but rejected stiff animation. Hero 1 all four CI workflows passed. Hero 2 restores exact native walk/run channels including bounded cyclic pelvis sway; continuous phase and normalized weighted native gait replaces retargeted jog for grounded movement. 98/98 local non-native Node checks. Verify CI/deployment then owner visual test; other clips remain provisional. See docs/CHARACTER-ANIMATION.md.

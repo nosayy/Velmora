@@ -45,3 +45,28 @@ test('alignment wrapper preserves skeletal scene and applies explicit transform'
  assert.equal(result.error,null);assert.equal(result.asset.scene.scale.x,.5);assert.equal(result.asset.scene.rotation.y,Math.PI);assert.equal(result.asset.scene.position.y,-.9);result.asset.controller.dispose();
  const invalid=await tryCharacterAsset(T,loader,'hero.glb',{idle:'Idle'},{scale:0});assert.equal(invalid.asset,null);
 });
+
+
+test('native pelvis sway exception is bounded in world metres and rejects ancestor translation',()=>{
+ const {scene,clips}=fixture();
+ const armature=new T.Group();armature.name='Armature';armature.scale.setScalar(.01);
+ const mesh=scene.children[0];armature.add(mesh);scene.add(armature);
+ const walk=new T.AnimationClip('Walk',1,[new T.VectorKeyframeTrack('Hip.position',[0,.5,1],[0,0,0,5,0,3,0,0,0])]);
+ const options={nativeGait:{pelvis:'Hip'}};
+ const c=createClipController(T,scene,[clips[0],walk],{idle:'Idle',walk:'Walk'},options);c.dispose();
+ const tooFar=new T.AnimationClip('Walk',1,[new T.VectorKeyframeTrack('Hip.position',[0,1],[0,0,0,50,0,0])]);
+ assert.throws(()=>createClipController(T,scene,[clips[0],tooFar],{idle:'Idle',walk:'Walk'},options),/visual sway/);
+ const root=new T.AnimationClip('Walk',1,[new T.VectorKeyframeTrack('Armature.position',[0,1],[0,0,0,1,0,0])]);
+ assert.throws(()=>createClipController(T,scene,[clips[0],root],{idle:'Idle',walk:'Walk'},options),/in-place conversion/);
+});
+
+test('native gait blend keeps shared phase and normalized weights through speed changes',()=>{
+ const {scene,clips}=fixture();
+ const run=clips[1].clone();run.name='Run';run.duration=.625;
+ const c=createClipController(T,scene,[...clips,run],{idle:'Idle',walk:'Walk',run:'Run'});
+ const phase=Math.PI,weights={idle:0,walk:.6,run:.4};
+ assert.equal(c.update('walk',1/60,1,{phase,weights}),true);
+ assert.equal(c.update('run',1/60,1,{phase:phase+.1,weights:{idle:0,walk:.4,run:.6}}),true);
+ assert.equal(c.update('idle',1/60,1,{snap:true,weights:{idle:1,walk:0,run:0}}),true);
+ c.dispose();
+});

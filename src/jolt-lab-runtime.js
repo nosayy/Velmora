@@ -7,7 +7,7 @@ import {LAB_POOL,poolGeometry,SwimController} from './core/swimming.js?v=119';
 import {OrbitCamera,JoltCameraProbe,RenderTrack,PointerOwner} from './core/camera.js?v=119';
 import {FixedClock} from './core/clock.js';
 import {FrameMetrics,formatMetrics} from './core/performance.js?v=119';
-import {CharacterMotion,createCharacterVisual} from './core/character-visual.js?v=hero1';
+import {CharacterMotion,createCharacterVisual} from './core/character-visual.js?v=hero2';
 import {JoltFootProbe} from './core/character-contact.js?v=119';
 export function startLab({T,J,characterAsset=null,document=globalThis.document,window=globalThis.window,createRenderer=T=>new T.WebGLRenderer({antialias:true})}){
 const hud=document.querySelector('#hud');

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {loadCharacterAsset} from '../src/core/character-asset.js';
@@ -23,7 +24,7 @@ test('production heroine imports, stays the same skin in every game state and ha
   const input=state==='swimIdle'?'swim':state;
   visual.reset();
   for(let i=0;i<36;i++){
-   visual.update(root,{state:input,speed:state==='swimIdle'?0:1.6,yaw:0,phase:i*Math.PI/18},1/30);
+   visual.update(root,{state:input,speed:({swimIdle:0,walk:1.6,jog:3.2,run:4.5})[state]??1.6,yaw:0,phase:i*Math.PI/18},1/30);
    visual.root.updateMatrixWorld(true);mesh.skeleton.update();
    assert.equal(asset.scene.visible,true,state);assert.equal(visual.mesh.visible,false,state);
    assert.deepEqual(visual.root.position.toArray(),[0,0,0]);
@@ -45,4 +46,21 @@ test('production heroine imports, stays the same skin in every game state and ha
   }
  }
  visual.dispose();
+});
+
+test('native walk and run retain every source keyframe channel byte-for-byte',async()=>{
+ const raw=gunzipSync(await readFile(new URL('../assets/characters/hero.glb.gz',import.meta.url)));
+ const size=raw.readUInt32LE(12),j=JSON.parse(raw.subarray(20,20+size).toString()),bin=raw.subarray(28+size);
+ const hashes={run:'9f784e0327b4801705db044a262c96f80107ea8356d08dc1db0f65ae01c8a6b5',walk:'b2734fa27a2e6a9bbd99df10831e8ccde78acaf597aadbb8569ab63d8cac613d'};
+ for(const [name,expected] of Object.entries(hashes)){
+  const a=j.animations.find(a=>a.name===name),h=createHash('sha256');assert.equal(a.channels.length,72);
+  for(const c of a.channels){
+   const s=a.samplers[c.sampler];h.update(c.target.node+':'+c.target.path+':'+(s.interpolation??'LINEAR')+';');
+   for(const key of ['input','output']){
+    const ac=j.accessors[s[key]],v=j.bufferViews[ac.bufferView],o=(v.byteOffset??0)+(ac.byteOffset??0);
+    h.update(bin.subarray(o,o+ac.count*({SCALAR:1,VEC3:3,VEC4:4})[ac.type]*4));
+   }
+  }
+  assert.equal(h.digest('hex'),expected,name);
+ }
 });
