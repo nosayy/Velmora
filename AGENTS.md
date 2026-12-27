@@ -69,3 +69,6 @@ b61029f retains each planted ladder foot's rung while within authored correction
 
 ### External character prototype checkpoint
 Owner rejected procedural visual quality and requested realistic male/female skins and professional animation clips. e6e5a96 adds standalone AnimationMixer controller; 400822f adds injectable GLB loader and error result. Neither is wired into runtime yet. No imported model or verified in-place clip or visual acceptance yet. Next add focused controller/loader tests, enforce root-motion contract, select licensed assets and integrate fallback into runtime. Preserve Jolt and Smart Controls; iteration stays 119.
+
+### External character integration checkpoint
+bb846f2 adds four loader/controller tests; Foundation and Web prototype passed, Pages cancelled. 7dbd29b/4ec4e84/8e8b9fb add root horizontal translation validation and regression; latest CI unverified. 811ead0 exposes attachAsset on existing visual and switches visibility by supported state; runtime does not yet call loader or attachAsset. No production model, alignment, retargeting or device acceptance. Next verify CI, test attach/fallback, select licensed model and clips, validate scale/origin and wire runtime. Iteration remains 119.
