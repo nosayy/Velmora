@@ -9,7 +9,7 @@ import {FixedClock} from './core/clock.js';
 import {FrameMetrics,formatMetrics} from './core/performance.js?v=119';
 import {CharacterMotion,createCharacterVisual} from './core/character-visual.js?v=119';
 import {JoltFootProbe} from './core/character-contact.js?v=119';
-export function startLab({T,J,document=globalThis.document,window=globalThis.window,createRenderer=T=>new T.WebGLRenderer({antialias:true})}){
+export function startLab({T,J,characterAsset=null,document=globalThis.document,window=globalThis.window,createRenderer=T=>new T.WebGLRenderer({antialias:true})}){
 const hud=document.querySelector('#hud');
 const settings=new J.JoltSettings(),pair=new J.ObjectLayerPairFilterTable(2),broad=new J.BroadPhaseLayerInterfaceTable(2,2);
 pair.EnableCollision(0,1);pair.EnableCollision(1,1);
@@ -52,7 +52,7 @@ for(let y=0;y<32;y++)for(let x=0;x<32;x++){const i=(y*32+x)*4,d=Math.hypot((x-15
 const shadowTexture=new T.DataTexture(shadowPixels,32,32);shadowTexture.needsUpdate=true;
 const shadow=new T.Mesh(new T.PlaneGeometry(1.3,1.3),new T.MeshBasicMaterial({map:shadowTexture,transparent:true,depthWrite:false}));shadow.name='ContactShadow';shadow.rotation.x=-Math.PI/2;scene.add(shadow);
 let shadowAt=-Infinity,shadowY=null;
-const motion=new CharacterMotion(animationSample()),visual=createCharacterVisual(T,(x,y,z)=>footProbe.height(x,y,z)),player=visual.root;scene.add(player);const primaryButton=document.querySelector('#primary'),secondaryButton=document.querySelector('#secondary');
+const motion=new CharacterMotion(animationSample()),visual=createCharacterVisual(T,(x,y,z)=>footProbe.height(x,y,z)),player=visual.root;if(characterAsset)visual.attachAsset(characterAsset);scene.add(player);const primaryButton=document.querySelector('#primary'),secondaryButton=document.querySelector('#secondary');
 function executeAction(command){if(paused())return;if(command==='dive'||command==='surface')swim.request(command);else if(command==='traverse'||command==='release')traversal.request(command);else if(command==='jump')jump=true;else if(command==='stand')wantPose=0;else if(command==='crouch')wantPose=1;else if(command==='crawl')wantPose=2;}
 const actionBindings=[[primaryButton,'primary'],[secondaryButton,'secondary']].map(([button,slot])=>bindActionPointer(button,()=>actionRequest(mode(),slot,autoLocked,swim.context??traversal.context),executeAction,()=>!paused()));
 let shownMode=-1;function renderActions(){const current=mode(),state=current+':'+autoLocked+':'+(swim.context??traversal.context);if(state===shownMode)return;shownMode=state;const actions=movementActions(current,autoLocked,(swim.context??traversal.context));primaryButton.hidden=!actions.primary;primaryButton.textContent=actions.primary?.label??'';secondaryButton.hidden=!actions.secondary;secondaryButton.textContent=actions.secondary?.label??'';}
